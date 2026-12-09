@@ -1,0 +1,51 @@
+# One client API; the alias selects the provider and LiteLLM adapts its wire format.
+model_list:
+  # GENERATED_MODELS
+  - model_name: openai
+    litellm_params:
+      model: os.environ/OPENAI_MODEL
+      api_key: os.environ/OPENAI_API_KEY
+  - model_name: anthropic
+    litellm_params:
+      model: os.environ/ANTHROPIC_MODEL
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: google
+    litellm_params:
+      model: os.environ/GEMINI_MODEL
+      api_key: os.environ/GEMINI_API_KEY
+  # Small input-token/minute budget; independent of the openai alias.
+  - model_name: limited
+    litellm_params:
+      model: os.environ/OPENAI_MODEL
+      api_key: os.environ/OPENAI_API_KEY
+      itpm: 100
+  # Intentionally unreachable deployment, for a repeatable failover demonstration.
+  - model_name: failover
+    litellm_params:
+      model: openai/demo-unavailable
+      api_base: http://127.0.0.1:9/v1
+      api_key: demo-unused
+      timeout: 2
+  - model_name: failover-rehearsal
+    litellm_params:
+      model: openai/demo-unavailable
+      api_base: http://127.0.0.1:9/v1
+      api_key: demo-unused
+      timeout: 2
+  # No provider call: checks plumbing only, never use this for benchmarks.
+  - model_name: rehearsal
+    litellm_params:
+      model: openai/gpt-4.1-mini
+      api_base: http://gateway-demo-backend:8000/v1
+      api_key: demo-unused
+
+router_settings:
+  num_retries: 0
+  enable_pre_call_checks: true
+  optional_pre_call_checks: [enforce_model_rate_limits]
+  fallbacks:
+    - failover: [openai]
+    - failover-rehearsal: [rehearsal]
+
+general_settings:
+  master_key: sk-demo-local

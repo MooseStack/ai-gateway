@@ -1,0 +1,91 @@
+"""Keep comparison results separate and fail before calls for configuration gaps."""
+import argparse
+import contextlib
+import io
+import unittest
+from unittest.mock import patch
+from urllib.error import URLError
+
+from demo import cli, commands
+
+
+class ComparisonTests(unittest.TestCase):
+    def test_guided_demo_defaults_to_rehearsal_on_all_gateways(self):
+        with patch("sys.argv", ["demo"]):
+            args = cli.parse_args()
+        self.assertEqual(args.command, "compare")
+        self.assertEqual(args.model, "rehearsal")
+        self.assertIsNone(args.gateway)
+        calls = []
+
+        def respond(base, model, prompt, protocol="openai"):
+            calls.append((base, model, protocol))
+            body = ({"type": "message", "content": [{"type": "text", "text": "ok"}]}
+                    if protocol == "anthropic" else {"choices": [{"message": {"content": "ok"}}]})
+            return 200, body, {}, 0.1
+
+        with patch.object(commands, "chat", side_effect=respond), contextlib.redirect_stdout(io.StringIO()):
+            commands.run_compare(args)
+        self.assertEqual(calls, [(url, "rehearsal", protocol)
+                                for protocol in ("openai", "anthropic") for url in cli.URLS.values()])
+
+    def test_live_walkthrough_can_target_one_gateway(self):
+        with patch("sys.argv", ["demo", "--model", "openai", "--gateway", "praxis"]):
+            args = cli.parse_args()
+        with patch.object(commands, "run_chat") as chat, patch.object(commands, "run_translate") as translate, \
+                contextlib.redirect_stdout(io.StringIO()):
+            commands.run_compare(args)
+        for action in (chat, translate):
+            action.assert_called_once()
+            self.assertEqual(action.call_args.args[0].gateway, "praxis")
+            self.assertEqual(action.call_args.args[0].model, "openai")
+
+    def test_unavailable_gateway_explains_how_to_start_it(self):
+        args = argparse.Namespace(gateway="praxis", model="rehearsal", prompt="hello")
+        with patch.object(commands, "chat", side_effect=URLError("refused")), \
+                contextlib.redirect_stdout(io.StringIO()), \
+                self.assertRaisesRegex(ValueError, "bash podman-up.sh praxis-ai"):
+            commands.run_compare(args)
+
+    def test_provider_defaults_do_not_call_optional_providers(self):
+        for gateway in cli.URLS:
+            with self.subTest(gateway=gateway), \
+                    patch("sys.argv", ["demo", "providers", "--gateway", gateway]):
+                args = cli.parse_args()
+                self.assertEqual(args.models, ["openai"])
+                self.assertEqual(args.model, "openai")
+
+    def test_default_outputs_do_not_overwrite_the_other_gateway(self):
+        paths = []
+        for gateway in cli.URLS:
+            with patch("sys.argv", ["demo", "benchmark", "--gateway", gateway]):
+                paths.append(cli.parse_args().output)
+        self.assertEqual(len(set(paths)), len(cli.URLS))
+        with patch("sys.argv", ["demo", "benchmark", "--output", "custom.jsonl"]):
+            self.assertEqual(cli.parse_args().output, "custom.jsonl")
+
+    def test_unconfigured_provider_fails_before_any_provider_call(self):
+        args = argparse.Namespace(gateway="praxis", models=["openai", "anthropic"])
+        with patch.object(commands, "chat") as chat, self.assertRaisesRegex(ValueError, "not configured"):
+            commands.run_providers(args)
+        chat.assert_not_called()
+
+    def test_numbered_aliases_can_be_compared(self):
+        with patch("sys.argv", ["demo", "providers", "--models", "openai", "openai_2", "google_3"]):
+            self.assertEqual(cli.parse_args().models, ["openai", "openai_2", "google_3"])
+
+    def test_numbered_anthropic_alias_is_also_unavailable_on_praxis(self):
+        args = argparse.Namespace(gateway="praxis", models=["openai_2", "anthropic_2"])
+        with patch.object(commands, "chat") as chat, self.assertRaisesRegex(ValueError, "not configured"):
+            commands.run_providers(args)
+        chat.assert_not_called()
+
+    def test_unavailable_limiter_fails_before_any_provider_call(self):
+        with patch.object(commands, "chat") as chat, self.assertRaisesRegex(ValueError, "does not include"):
+            commands.run_limits(argparse.Namespace(gateway="praxis"))
+        chat.assert_not_called()
+
+    def test_bifrost_limiter_fails_before_any_provider_call(self):
+        with patch.object(commands, "chat") as chat, self.assertRaisesRegex(ValueError, "does not implement"):
+            commands.run_limits(argparse.Namespace(gateway="bifrost"))
+        chat.assert_not_called()

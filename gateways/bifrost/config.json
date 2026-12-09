@@ -1,0 +1,43 @@
+{
+  "$schema": "https://www.getbifrost.ai/schema",
+  "disable_onboarding": true,
+  "config_store": {
+    "enabled": true,
+    "type": "sqlite",
+    "config": {"path": "/app/data/config.db"}
+  },
+  "logs_store": {
+    "enabled": true,
+    "type": "sqlite",
+    "config": {"path": "/app/data/logs.db"}
+  },
+  "client": {"enable_logging": true, "enforce_auth_on_inference": false},
+  "governance": {
+    "auth_config": {
+      "admin_username": "demo",
+      "admin_password": "demo",
+      "is_enabled": true
+    }
+  },
+  "plugins": [{"name": "governance", "enabled": false}],
+  "providers": {
+    "rehearsal": {
+      "keys": [{"name": "mock", "value": "demo-unused", "models": ["rehearsal"], "weight": 1}],
+      "custom_provider_config": {"base_provider_type": "openai"},
+      "network_config": {
+        "base_url": "http://gateway-demo-backend:8000",
+        "allow_private_network": true,
+        "max_retries": 0
+      }
+    },
+    "unavailable": {
+      "keys": [{"name": "unavailable", "value": "demo-unused", "models": ["*"], "weight": 1}],
+      "custom_provider_config": {"base_provider_type": "openai"},
+      "network_config": {
+        "base_url": "http://127.0.0.1:9",
+        "default_request_timeout_in_seconds": 2,
+        "max_retries": 0
+      }
+    }
+  }
+}

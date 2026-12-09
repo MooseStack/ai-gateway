@@ -1,0 +1,31 @@
+---
+title: Chat and token usage
+---
+
+# Chat and token usage
+
+Send the same OpenAI-style request to `/v1/chat/completions` on each gateway.
+Output includes the answer, latency, model ID, and token usage.
+
+| Behavior | LiteLLM | Praxis AI | Bifrost |
+| --- | --- | --- | --- |
+| Live model selection | `openai` alias | `openai` route | `openai/openai` provider + alias |
+| Mock model | `rehearsal` | `rehearsal` | `rehearsal/rehearsal` |
+
+The Python client supplies Bifrost's provider prefix.
+
+## Compare without keys
+
+```bash
+for gateway in litellm praxis bifrost; do
+  python3 -m demo chat --gateway "$gateway" --model rehearsal
+done
+```
+
+Expect **“Demo backend reached.”** and synthetic usage from all three.
+
+## Use OpenAI
+
+Set `OPENAI_API_KEY`, [reload](../operations.html), then use `--model openai`
+in the loop above. Add `--prompt "Your question"` to change the input.
+Live calls incur charges.

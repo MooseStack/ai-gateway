@@ -1,0 +1,131 @@
+# Independent gateway: direct provider access, never forwarded through LiteLLM.
+listeners:
+  - name: demo
+    address: "0.0.0.0:8080"
+    filter_chains: [gateway]
+
+filter_chains:
+  - name: gateway
+    filters:
+      - filter: anthropic_messages_request
+        on_invalid: continue
+        conditions:
+          - when:
+              path_prefix: "/v1/messages"
+      - filter: anthropic_messages_to_chat_completions
+        max_body_bytes: 1048576
+        conditions:
+          - when:
+              path_prefix: "/v1/messages"
+      - filter: path_rewrite
+        replace:
+          pattern: "^/v1/messages$"
+          replacement: "/v1/chat/completions"
+        conditions:
+          - when:
+              path_prefix: "/v1/messages"
+      # Preserve the client alias for conditional path rewriting.
+      - filter: model_to_header
+        header: x-demo-model
+      - filter: model_to_provider
+        models:
+          # GENERATED_MODELS
+          - model: openai
+            upstream: openai
+            target_model: "${PRAXIS_OPENAI_MODEL}"
+            paths: [/v1/chat/completions, /v1/messages]
+          - model: google
+            upstream: google
+            target_model: "${PRAXIS_GEMINI_MODEL}"
+            paths: [/v1/chat/completions, /v1/messages]
+          - model: failover
+            upstream: openai-failover
+            target_model: "${PRAXIS_OPENAI_MODEL}"
+            paths: [/v1/chat/completions, /v1/messages]
+          - model: rehearsal
+            upstream: rehearsal
+            target_model: rehearsal
+            paths: [/v1/chat/completions, /v1/messages]
+          - model: failover-rehearsal
+            upstream: rehearsal-failover
+            target_model: rehearsal
+            paths: [/v1/chat/completions, /v1/messages]
+      # Gemini offers its own OpenAI-compatible endpoint; no native Gemini adapter here.
+      # GENERATED_REWRITES
+      - filter: path_rewrite
+        allow_rewrite_override: true
+        replace:
+          pattern: "^/v1/(chat/completions|messages)$"
+          replacement: "/v1beta/openai/chat/completions"
+        conditions:
+          - when:
+              headers:
+                x-demo-model: google
+      - filter: headers
+        request_remove: [authorization, x-api-key, anthropic-version, x-demo-model]
+      - filter: credential_injection
+        clusters:
+          # GENERATED_CREDENTIALS
+          - name: openai
+            header: Authorization
+            env_var: OPENAI_API_KEY
+            header_prefix: "Bearer "
+          - name: openai-failover
+            header: Authorization
+            env_var: OPENAI_API_KEY
+            header_prefix: "Bearer "
+          - name: google
+            header: Authorization
+            env_var: GEMINI_API_KEY
+            header_prefix: "Bearer "
+      - filter: token_count
+        provider: openai
+      - filter: load_balancer
+        clusters:
+          # GENERATED_CLUSTERS
+          - name: openai
+            endpoints: ["api.openai.com:443"]
+            http:
+              authority: api.openai.com
+            tls:
+              sni: api.openai.com
+              verify: true
+          - name: google
+            endpoints: ["generativelanguage.googleapis.com:443"]
+            http:
+              authority: generativelanguage.googleapis.com
+            tls:
+              sni: generativelanguage.googleapis.com
+              verify: true
+          # Same-provider endpoint failover; differs from LiteLLM's model-alias fallback.
+          - name: openai-failover
+            endpoints:
+              - address: "api.openai.com:9"
+              - address: "api.openai.com:443"
+            http:
+              authority: api.openai.com
+            tls:
+              sni: api.openai.com
+              verify: true
+            load_balancer_strategy: round_robin
+            connection_timeout_ms: 1000
+            retry_policy:
+              max_retries: 1
+              allow_non_idempotent: true
+              retriable_conditions: [connect_failure]
+          - name: rehearsal
+            endpoints: ["gateway-demo-backend:8000"]
+          - name: rehearsal-failover
+            endpoints:
+              - address: "gateway-demo-backend:9"
+              - address: "gateway-demo-backend:8000"
+            load_balancer_strategy: round_robin
+            connection_timeout_ms: 1000
+            retry_policy:
+              max_retries: 1
+              allow_non_idempotent: true
+              retriable_conditions: [connect_failure]
+
+insecure_options:
+  allow_private_endpoints: true # local mock provider only
+  allow_private_upstreams: true

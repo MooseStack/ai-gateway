@@ -1,0 +1,46 @@
+"""Parse options for python3 -m demo."""
+import argparse
+import re
+import sys
+from urllib.error import URLError
+
+from .commands import COMMANDS
+from .gateway import URLS
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Compare three AI gateways. With no arguments, run a guided rehearsal without API keys.",
+        epilog="Start: bash podman-up.sh. Rehearsal: python3 -m demo. Live: python3 -m demo --model openai.")
+    parser.add_argument("command", choices=COMMANDS, nargs="?", default="compare")
+    parser.add_argument("--gateway", choices=URLS,
+                        help="Gateway to use (compare: all; other commands: litellm)")
+    parser.add_argument("--model", help="Model alias (compare: rehearsal; other commands: openai)")
+    parser.add_argument("--models", nargs="+",
+                        default=["openai"], help="Provider aliases to compare (default: openai; optional: anthropic, google)")
+    parser.add_argument("--prompt", default="Explain an AI gateway in one sentence.")
+    parser.add_argument("--judge-model", help="Optional model alias for quality scoring")
+    parser.add_argument("--runs", type=int, default=1)
+    parser.add_argument("--output", help="Benchmark JSONL path (default: results/<gateway>-benchmark.jsonl)")
+    args = parser.parse_args()
+    if args.command != "compare" and args.gateway is None:
+        args.gateway = "litellm"
+    if args.model is None:
+        args.model = "rehearsal" if args.command == "compare" else "openai"
+    if args.command == "compare" and not re.fullmatch(r"rehearsal|openai(?:_\d+)?", args.model):
+        parser.error("compare uses rehearsal or an openai alias so translation needs no Anthropic key; "
+                     "use providers --models for optional providers")
+    if args.output is None:
+        args.output = f"results/{args.gateway}-benchmark.jsonl"
+    if args.runs < 1:
+        parser.error("--runs must be positive")
+    return args
+
+
+def run():
+    args = parse_args()
+    try:
+        COMMANDS[args.command](args)
+    except (ValueError, KeyError, URLError, TimeoutError, OSError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        sys.exit(1)

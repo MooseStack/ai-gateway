@@ -1,0 +1,30 @@
+- title: Guide
+  pages:
+    - title: Overview
+      url: /
+    - title: Quick start
+      url: /quick-start.html
+    - title: Feature comparison
+      url: /advanced.html
+- title: Features
+  pages:
+    - title: Chat and usage
+      url: /features/chat.html
+    - title: Request translation
+      url: /features/translation.html
+    - title: Provider routing
+      url: /features/providers.html
+    - title: Multiple keys and models
+      url: /features/deployments.html
+    - title: Failover
+      url: /features/failover.html
+    - title: Token limits
+      url: /features/limits.html
+    - title: Prompt benchmarks
+      url: /features/benchmarks.html
+- title: Reference
+  pages:
+    - title: Operations
+      url: /operations.html
+    - title: Development
+      url: /development.html

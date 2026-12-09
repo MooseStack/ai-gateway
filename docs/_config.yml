@@ -1,0 +1,10 @@
+title: AI gateway comparison
+description: Compare LiteLLM, Praxis AI, and Bifrost by feature.
+url: https://moosestack.github.io
+baseurl: /ai-gateway
+markdown: kramdown
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

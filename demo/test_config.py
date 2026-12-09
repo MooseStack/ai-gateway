@@ -1,0 +1,94 @@
+"""Numbered deployments must keep aliases, credentials, and routes aligned."""
+from pathlib import Path
+import json
+import tempfile
+import unittest
+
+from demo.config import render_configs
+from demo.settings import numbered_models, read_env
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class ConfigTests(unittest.TestCase):
+    def test_praxis_base_models_are_rendered_without_shell_interpolation(self):
+        values = {"OPENAI_MODEL": 'openai/model: "quoted"', "GEMINI_MODEL": "gemini/custom"}
+        rendered = render_configs(ROOT, values)["praxis.yaml"]
+        self.assertNotIn("${PRAXIS_", rendered)
+        self.assertIn('target_model: "model: \\"quoted\\""', rendered)
+        self.assertIn('target_model: "custom"', rendered)
+        self.assertIn('target_model: "gpt-4.1-mini"', render_configs(ROOT, {})["praxis.yaml"])
+
+    def test_bifrost_aliases_keep_numbered_keys_and_native_models_aligned(self):
+        values = {"OPENAI_MODEL": "openai/base", "OPENAI_API_KEY": "secret-base",
+                  "OPENAI_API_KEY_2": "secret-second", "OPENAI_MODEL_12": "openai/other",
+                  "ANTHROPIC_MODEL_2": "anthropic/claude-test",
+                  "GEMINI_MODEL_4": "gemini/gemini-test"}
+        rendered = render_configs(ROOT, values)["bifrost.json"]
+        self.assertNotIn("secret-", rendered)
+        providers = json.loads(rendered)["providers"]
+        for alias, key_var, model in [
+            ("openai", "OPENAI_API_KEY", "base"),
+            ("openai_2", "OPENAI_API_KEY_2", "base"),
+            ("openai_12", "OPENAI_API_KEY", "other"),
+            ("anthropic_2", "ANTHROPIC_API_KEY", "claude-test"),
+            ("google_4", "GEMINI_API_KEY", "gemini-test"),
+        ]:
+            with self.subTest(alias=alias):
+                key = providers[alias]["keys"][0]
+                self.assertEqual(key["value"], f"env.{key_var}")
+                self.assertEqual(key["aliases"], {alias: model})
+                self.assertEqual(key["models"], [alias])
+        self.assertEqual(providers["anthropic_2"]["custom_provider_config"]["base_provider_type"], "anthropic")
+        self.assertEqual(providers["google_4"]["custom_provider_config"]["request_path_overrides"],
+                         {"chat_completion": "/chat/completions"})
+
+    def test_numbered_settings_fall_back_independently_and_allow_gaps(self):
+        values = {"OPENAI_MODEL": "openai/base", "OPENAI_API_KEY": "secret-base",
+                  "OPENAI_API_KEY_2": "secret-second", "OPENAI_MODEL_12": "openai/other",
+                  "OPENAI_API_KEY_3": "", "OPENAI_MODEL_3": "",
+                  "OPENAI_MODEL_1": "ignored", "OPENAI_MODEL_02": "ignored"}
+        entries = list(numbered_models(values))
+        self.assertEqual([(entry[0], entry[1], entry[2]) for entry in entries], [
+            ("openai_2", "OPENAI_MODEL", "OPENAI_API_KEY_2"),
+            ("openai_12", "OPENAI_MODEL_12", "OPENAI_API_KEY"),
+        ])
+        configs = render_configs(ROOT, values)
+        for config in configs.values():
+            self.assertNotIn("secret-", config)
+            self.assertNotIn("GENERATED_", config)
+        self.assertIn("target_model: \"other\"", configs["praxis.yaml"])
+        self.assertIn("env_var: OPENAI_API_KEY_2", configs["praxis.yaml"])
+        self.assertIn("api_key: os.environ/OPENAI_API_KEY_2", configs["litellm.yaml"])
+
+    def test_each_provider_has_matching_routes(self):
+        values = {"OPENAI_MODEL_2": "openai/gpt-test",
+                  "ANTHROPIC_MODEL_2": "anthropic/claude-test",
+                  "GEMINI_MODEL_4": 'gemini/test: "quoted"'}
+        configs = render_configs(ROOT, values)
+        for alias in ("openai_2", "anthropic_2", "google_4"):
+            self.assertIn(f"model_name: {alias}\n", configs["litellm.yaml"])
+        praxis = configs["praxis.yaml"]
+        self.assertNotIn("anthropic_2", praxis)
+        for alias, key in (("openai_2", "OPENAI"), ("google_4", "GEMINI")):
+            self.assertIn(f"model: {alias}\n            upstream: {alias}\n", praxis)
+            self.assertIn(f"name: {alias}\n            header: Authorization\n"
+                          f"            env_var: {key}_API_KEY\n", praxis)
+            self.assertIn(f"name: {alias}\n            endpoints:", praxis)
+        self.assertIn("x-demo-model: google_4", praxis)
+        self.assertIn('target_model: "test: \\"quoted\\""', praxis)
+        self.assertLess(praxis.index("x-demo-model: google_4"), praxis.index("request_remove:"))
+
+    def test_missing_model_has_actionable_error_without_credentials(self):
+        with self.assertRaisesRegex(ValueError, "Set OPENAI_MODEL_2 or OPENAI_MODEL"):
+            render_configs(ROOT, {"OPENAI_API_KEY_2": "secret"})
+
+    def test_env_is_read_as_data(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "env"
+            path.write_text("# comment\n\nOPENAI_MODEL_2=openai/test\n"
+                            "OPENAI_API_KEY_2=$(do-not-run)=suffix\n")
+            values = read_env(path)
+        self.assertEqual(values["OPENAI_API_KEY_2"], "$(do-not-run)=suffix")
+        self.assertEqual(list(numbered_models(values))[0][0], "openai_2")
