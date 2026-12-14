@@ -1,4 +1,5 @@
 """Read provider settings as data; resolve numbered deployment aliases."""
+from pathlib import Path
 import re
 
 
@@ -42,3 +43,20 @@ def numbered_models(values):
             if not values.get(model_var):
                 raise ValueError(f"Set {provider}_MODEL_{number} or {provider}_MODEL")
             yield f"{alias}_{number}", model_var, key_var, prefix, host
+
+def local_settings(root, values):
+    """Existing .env files inherit the shipped local deployment defaults."""
+    return {key: values.get(key) or default
+            for key, default in read_env(root / ".env.example").items()
+            if key.startswith("LOCAL_")}
+
+
+if __name__ == "__main__":
+    import argparse
+
+    root = Path(__file__).resolve().parent.parent
+    env_file = root / ".env"
+    settings = local_settings(root, read_env(env_file) if env_file.exists() else {})
+    parser = argparse.ArgumentParser(description="Read a local deployment setting")
+    parser.add_argument("key", choices=settings)
+    print(settings[parser.parse_args().key])

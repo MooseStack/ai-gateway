@@ -1,29 +1,37 @@
 # LiteLLM vs Praxis AI vs Bifrost
 
-Compare chat, request translation, provider routing, failover, and token usage
-with one Python client. Requires **Podman** and **Python 3.10+**; no Python packages.
+Showcasing the features of different AI Gateways that proxy to different types of models.
 
-## Run the demo
+## Prerequisites:
+- `podman` /  you can use `docker` (find/replace `podman` with `docker` in scripts)
+- `python`
 
-```bash
-cp .env.example .env  # Skip if .env already exists.
-bash podman-up.sh
-python3 -m demo
-```
 
-All three gateways should return **“Demo backend reached.”** for chat and
-Anthropic request translation. No API keys are needed; answers and usage are
-synthetic.
+## Ports and endpoints
 
-Stop with `bash podman-down.sh`.
-Add `--purge` to also delete saved database and UI data, or target one gateway
-with `bash podman-down.sh litellm --purge`.
+Podman publishes these ports on `127.0.0.1` only. **On the machine running the demo,
+no manual port forwarding is needed.**
 
-## Documentation
+| Gateway | Native API base | Web UI |
+| --- | --- | --- |
+| LiteLLM | `http://127.0.0.1:4000/v1` | <http://127.0.0.1:4000/ui> |
+| Praxis AI | `http://127.0.0.1:8080/v1` | Not Available |
+| Bifrost | `http://127.0.0.1:8081/v1` | <http://127.0.0.1:8081/> |
 
-- [Quick start](docs/quick-start.md): setup, live requests, and running one gateway.
-- [Feature comparison](docs/advanced.md): gateway differences and feature demos.
-- [Operations](docs/operations.md): configuration, troubleshooting, and Pages setup.
-- [Development](docs/development.md): code map and local checks.
+Use `POST /v1/chat/completions`, `POST /v1/embeddings`, or `POST /v1/audio/transcriptions`.
 
-Browse the guides on [GitHub Pages](https://moosestack.github.io/ai-gateway/).
+| Model | Direct endpoint (POST, bypasses the gateways) |
+| --- | --- |
+| Qwen3-0.6B | `http://127.0.0.1:8182/v1/chat/completions` |
+| Qwen3-Embedding-0.6B | `http://127.0.0.1:8181/v1/embeddings` |
+| Nemotron 3.5 ASR | `http://127.0.0.1:8183/v1/audio/transcriptions` |
+
+
+## Guides
+
+1. [Quick start](docs/01-quick-start.md)
+2. [Feature comparison](docs/02-feature-comparison.md)
+3. [Operations](docs/03-operations.md)
+4. [Development](docs/04-development.md)
+
+Browse the same guides on [GitHub Pages](https://moosestack.github.io/ai-gateway/).

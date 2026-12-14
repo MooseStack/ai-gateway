@@ -26,9 +26,23 @@ filter_chains:
               path_prefix: "/v1/messages"
       # Preserve the client alias for conditional path rewriting.
       - filter: model_to_header
+        conditions:
+          - unless:
+              path: /v1/audio/transcriptions
         header: x-demo-model
       - filter: model_to_provider
+        conditions:
+          - unless:
+              path: /v1/audio/transcriptions
         models:
+          - model: embedding
+            upstream: embedding
+            target_model: "${LOCAL_EMBEDDING_MODEL}"
+            paths: [/v1/embeddings]
+          - model: instruct
+            upstream: instruct
+            target_model: "${LOCAL_INSTRUCT_MODEL}"
+            paths: [/v1/chat/completions]
           # GENERATED_MODELS
           - model: openai
             upstream: openai
@@ -63,6 +77,21 @@ filter_chains:
                 x-demo-model: google
       - filter: headers
         request_remove: [authorization, x-api-key, anthropic-version, x-demo-model]
+      # Forward multipart uploads by path; keep JSON model routing for other calls.
+      - filter: headers
+        conditions:
+          - when:
+              path: /v1/audio/transcriptions
+        request_remove: [authorization]
+        branch_chains:
+          - name: transcription
+            chains:
+              - name: audio-route
+                filters:
+                  - filter: router
+                    routes:
+                      - path_prefix: /v1/audio/transcriptions
+                        cluster: audio
       - filter: credential_injection
         clusters:
           # GENERATED_CREDENTIALS
@@ -79,9 +108,18 @@ filter_chains:
             env_var: GEMINI_API_KEY
             header_prefix: "Bearer "
       - filter: token_count
+        conditions:
+          - unless:
+              path: /v1/audio/transcriptions
         provider: openai
       - filter: load_balancer
         clusters:
+          - name: audio
+            endpoints: ["gateway-model-audio:8080"]
+          - name: embedding
+            endpoints: ["gateway-model-embedding:8080"]
+          - name: instruct
+            endpoints: ["gateway-model-instruct:8080"]
           # GENERATED_CLUSTERS
           - name: openai
             endpoints: ["api.openai.com:443"]

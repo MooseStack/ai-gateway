@@ -22,7 +22,7 @@ start_litellm_db() {
         echo 'PostgreSQL is running, but the demo database login failed.' >&2
         echo 'Existing database volumes retain their original roles and passwords.' >&2
         echo 'To discard saved LiteLLM data, run: bash podman-down.sh litellm --purge' >&2
-        echo 'See docs/operations.md, LiteLLM Admin UI, for the data-preserving login migration.' >&2
+        echo 'See docs/03-operations.md, LiteLLM Admin UI, for the data-preserving login migration.' >&2
         return 1
       fi
       return 0

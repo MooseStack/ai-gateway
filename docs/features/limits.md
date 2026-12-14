@@ -14,7 +14,7 @@ Reject a prompt larger than LiteLLM's configured input-token budget.
 
 ## Run
 
-Set `OPENAI_API_KEY` and [reload LiteLLM](../operations.html), then run:
+Set `OPENAI_API_KEY` and [reload LiteLLM](../03-operations.md), then run:
 
 ```bash
 python3 -m demo limits --gateway litellm

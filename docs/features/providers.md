@@ -5,7 +5,7 @@ title: Provider routing
 # Provider routing
 
 Use one OpenAI-style client with different providers. Set the selected keys in
-`.env` and [reload](../operations.html). Live requests incur charges.
+`.env` and [reload](../03-operations.md). Live requests incur charges.
 
 | Provider / alias | LiteLLM | Praxis AI | Bifrost |
 | --- | --- | --- | --- |
@@ -38,4 +38,4 @@ done
 ```
 
 Praxis rejects this provider selection before making calls. For additional
-credentials or models, see [multiple keys and models](deployments.html).
+credentials or models, see [multiple keys and models](deployments.md).

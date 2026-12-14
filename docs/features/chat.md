@@ -26,6 +26,6 @@ Expect **“Demo backend reached.”** and synthetic usage from all three.
 
 ## Use OpenAI
 
-Set `OPENAI_API_KEY`, [reload](../operations.html), then use `--model openai`
+Set `OPENAI_API_KEY`, [reload](../03-operations.md), then use `--model openai`
 in the loop above. Add `--prompt "Your question"` to change the input.
 Live calls incur charges.

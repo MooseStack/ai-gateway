@@ -84,6 +84,17 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Set OPENAI_MODEL_2 or OPENAI_MODEL"):
             render_configs(ROOT, {"OPENAI_API_KEY_2": "secret"})
 
+    def test_local_model_names_are_used_by_each_gateway(self):
+        models = {"instruct": "custom-chat", "audio": "custom-asr", "embedding": "custom-embed"}
+        configs = render_configs(ROOT, {f"LOCAL_{role.upper()}_MODEL": name
+                                        for role, name in models.items()})
+        providers = json.loads(configs["bifrost.json"])["providers"]
+        for role, name in models.items():
+            self.assertEqual(providers[role]["keys"][0]["aliases"], {role: name})
+            self.assertIn(f'model: "openai/{name}"', configs["litellm.yaml"])
+            if role != "audio":  # Praxis forwards the multipart model field unchanged.
+                self.assertIn(f'target_model: "{name}"', configs["praxis.yaml"])
+
     def test_env_is_read_as_data(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "env"

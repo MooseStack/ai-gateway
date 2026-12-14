@@ -37,6 +37,9 @@ def render(root, values):
                 x-demo-model: {alias}""")
 
     template = (root / "gateways/praxis-ai/config.yaml").read_text()
+    for role in ("INSTRUCT", "EMBEDDING"):
+        key = f"LOCAL_{role}_MODEL"
+        template = template.replace('"${' + key + '}"', json.dumps(values[key]))
     for provider in ("OPENAI", "GEMINI"):
         model = (values.get(f"{provider}_MODEL") or DEFAULT_MODELS[provider]).removeprefix(PROVIDERS[provider][1])
         template = template.replace(f'"${{PRAXIS_{provider}_MODEL}}"', json.dumps(model))

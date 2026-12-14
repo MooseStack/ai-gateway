@@ -36,6 +36,10 @@ remove_volume() {
 
 printf 'Stopping gateway demo\n\n'
 for gateway in "${gateways[@]}"; do
+  # Clean up the retired demo adapter on older installations.
+  if podman container exists "gateway-keyed-$gateway"; then
+    run_step "Removing legacy adapter" podman rm -f "gateway-keyed-$gateway"
+  fi
   run_step "Stopping $gateway" remove_container "gateway-$gateway"
   if [[ "$gateway" == litellm ]]; then
     run_step 'Stopping LiteLLM database' remove_container gateway-litellm-db
@@ -59,6 +63,10 @@ for gateway in litellm praxis bifrost; do
   fi
 done
 rm -rf -- .generated
+run_step "Stopping instruct compatibility service" remove_container gateway-instruct-api
+for model in embedding instruct audio; do
+  run_step "Stopping $model" remove_container "gateway-model-$model"
+done
 run_step 'Stopping mock backend' remove_container "$backend"
 if podman network exists "$network"; then
   run_step 'Removing network' podman network rm "$network"

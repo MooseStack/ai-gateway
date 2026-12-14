@@ -2,10 +2,14 @@
   pages:
     - title: Overview
       url: /
-    - title: Quick start
+    - title: "1. Quick start"
       url: /quick-start.html
-    - title: Feature comparison
+    - title: "2. Feature comparison"
       url: /advanced.html
+    - title: "3. Operations"
+      url: /operations.html
+    - title: "4. Development"
+      url: /development.html
 - title: Features
   pages:
     - title: Chat and usage
@@ -22,9 +26,3 @@
       url: /features/limits.html
     - title: Prompt benchmarks
       url: /features/benchmarks.html
-- title: Reference
-  pages:
-    - title: Operations
-      url: /operations.html
-    - title: Development
-      url: /development.html

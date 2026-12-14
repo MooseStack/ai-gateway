@@ -12,8 +12,8 @@ URLS = {"litellm": "http://127.0.0.1:4000", "praxis": "http://127.0.0.1:8080",
 def request(base, path, payload, timeout=90):
     data = json.dumps(payload).encode()
     req = Request(base.rstrip("/") + path, data=data, headers={
-        "Authorization": "Bearer " + os.getenv("GATEWAY_KEY", "sk-demo-local"),
-        "x-api-key": os.getenv("GATEWAY_KEY", "sk-demo-local"),
+        "Authorization": "Bearer " + os.getenv("GATEWAY_KEY", "demo-local"),
+        "x-api-key": os.getenv("GATEWAY_KEY", "demo-local"),
         "anthropic-version": "2023-06-01", "Content-Type": "application/json",
     })
     started = time.perf_counter()

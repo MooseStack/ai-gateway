@@ -11,12 +11,12 @@ Create separate aliases for credentials or models from the same provider.
 - **Bifrost:** provider entry with a key and model alias.
 
 Select aliases explicitly; these examples do not exercise automatic key rotation
-or load balancing. See [provider routing](providers.html) for supported providers.
+or load balancing. See [provider routing](providers.md) for supported providers.
 The client adds Bifrost's provider prefix.
 
 ## Add a deployment
 
-Add to `.env`, then [reload](../operations.html):
+Add to `.env`, then [reload](../03-operations.md):
 
 ```dotenv
 OPENAI_API_KEY_2=your-second-key

@@ -1,8 +1,9 @@
 ---
-title: Development
+title: "4. Development"
+permalink: /development.html
 ---
 
-# Development
+# 4. Development
 
 The demo uses only Python's standard library and Bash.
 
@@ -34,13 +35,13 @@ python3 -m demo --help
 
 Tests cover CLI defaults, routing, aliases, config generation, and benchmark
 accounting without provider access. For a container smoke test, follow the
-[quick start](quick-start.html), then run the offline failover example.
+[quick start](01-quick-start.md), then run the offline failover example.
 
 ## Extend
 
 - **Feature:** add a command in [demo/commands.py](https://github.com/MooseStack/ai-gateway/blob/main/demo/commands.py) and a page under `docs/features/`.
 - **Gateway configuration:** edit its template or renderer; keep keys as environment references.
 - **Navigation:** add the page to `docs/_data/navigation.yml`.
-- **Version:** update the gateway’s `start.sh` under [gateways/](https://github.com/MooseStack/ai-gateway/tree/main/gateways/) and the [comparison](advanced.html).
+- **Version:** update the gateway’s `start.sh` under [gateways/](https://github.com/MooseStack/ai-gateway/tree/main/gateways/) and the [comparison](02-feature-comparison.md).
 
-See [prompt benchmarks](features/benchmarks.html) for measurement scope and limitations.
+See [prompt benchmarks](features/benchmarks.md) for measurement scope and limitations.

@@ -5,7 +5,7 @@ title: Request translation
 # Request translation
 
 Send Anthropic Messages to an OpenAI backend and receive an Anthropic Messages
-response. This translates the client format; [native provider routing](providers.html)
+response. This translates the client format; [native provider routing](providers.md)
 selects the backend. No Anthropic key is needed.
 
 | Behavior | LiteLLM | Praxis AI | Bifrost |
@@ -28,5 +28,5 @@ Expect **“Demo backend reached.”** in a Messages response; usage is syntheti
 
 ## Use OpenAI
 
-Set `OPENAI_API_KEY` and [reload](../operations.html). Replace `rehearsal` with
+Set `OPENAI_API_KEY` and [reload](../03-operations.md). Replace `rehearsal` with
 `openai` in the loop above. Calls incur OpenAI charges.

@@ -6,7 +6,7 @@ title: Prompt benchmarks
 
 Compare an original prompt with a shorter version containing the same facts,
 using the shared Python harness through each gateway. Set `OPENAI_API_KEY` and
-[reload](../operations.html). Live calls incur charges; mock responses cannot
+[reload](../03-operations.md). Live calls incur charges; mock responses cannot
 measure savings or answer quality.
 
 ## Compare prompts

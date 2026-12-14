@@ -23,9 +23,7 @@ run_step 'Generating configuration' python3 -m demo.config
 for gateway in "${gateways[@]}"; do
   if [[ "$gateway" == praxis ]]; then run_step 'Validating Praxis' validate_praxis; fi
 done
-if ! podman network exists "$network"; then
-  run_step 'Creating network' podman network create "$network"
-fi
+run_step "Starting local models" bash scripts/models-up.sh
 run_step 'Starting mock backend' start_backend
 for gateway in "${gateways[@]}"; do
   run_step "Starting $gateway" "start_$gateway"

@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 
 from .renderers import bifrost, litellm, praxis
-from .settings import read_env
+from .settings import local_settings, read_env
 
 
 RENDERERS = {"bifrost.json": bifrost.render, "litellm.yaml": litellm.render,
@@ -11,6 +11,7 @@ RENDERERS = {"bifrost.json": bifrost.render, "litellm.yaml": litellm.render,
 
 
 def render_configs(root, values):
+    values = {**values, **local_settings(root, values)}
     return {name: render(root, values) for name, render in RENDERERS.items()}
 
 

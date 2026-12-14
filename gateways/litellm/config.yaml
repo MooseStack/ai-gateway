@@ -1,5 +1,26 @@
 # One client API; the alias selects the provider and LiteLLM adapts its wire format.
 model_list:
+  - model_name: embedding
+    litellm_params:
+      model: "${LOCAL_EMBEDDING_MODEL}"
+      api_base: http://gateway-model-embedding:8080/v1
+      api_key: demo-unused
+    model_info:
+      mode: embedding
+  - model_name: instruct
+    litellm_params:
+      model: "${LOCAL_INSTRUCT_MODEL}"
+      api_base: http://gateway-instruct-api:8080/v1
+      api_key: demo-unused
+    model_info:
+      mode: chat
+  - model_name: audio
+    litellm_params:
+      model: "${LOCAL_AUDIO_MODEL}"
+      api_base: http://gateway-model-audio:8080/v1
+      api_key: demo-unused
+    model_info:
+      mode: audio_transcription
   # GENERATED_MODELS
   - model_name: openai
     litellm_params:
@@ -48,4 +69,4 @@ router_settings:
     - failover-rehearsal: [rehearsal]
 
 general_settings:
-  master_key: sk-demo-local
+  master_key: demo-local

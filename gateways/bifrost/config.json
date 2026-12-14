@@ -21,6 +21,75 @@
   },
   "plugins": [{"name": "governance", "enabled": false}],
   "providers": {
+    "embedding": {
+      "keys": [
+        {
+          "name": "embedding",
+          "value": "demo-unused",
+          "models": [
+            "embedding"
+          ],
+          "aliases": {
+            "embedding": "${LOCAL_EMBEDDING_MODEL}"
+          },
+          "weight": 1
+        }
+      ],
+      "custom_provider_config": {
+        "base_provider_type": "openai"
+      },
+      "network_config": {
+        "base_url": "http://gateway-model-embedding:8080",
+        "allow_private_network": true,
+        "max_retries": 0
+      }
+    },
+    "instruct": {
+      "keys": [
+        {
+          "name": "instruct",
+          "value": "demo-unused",
+          "models": [
+            "instruct"
+          ],
+          "aliases": {
+            "instruct": "${LOCAL_INSTRUCT_MODEL}"
+          },
+          "weight": 1
+        }
+      ],
+      "custom_provider_config": {
+        "base_provider_type": "openai"
+      },
+      "network_config": {
+        "base_url": "http://gateway-instruct-api:8080",
+        "allow_private_network": true,
+        "max_retries": 0
+      }
+    },
+    "audio": {
+      "keys": [
+        {
+          "name": "audio",
+          "value": "demo-unused",
+          "models": [
+            "audio"
+          ],
+          "aliases": {
+            "audio": "${LOCAL_AUDIO_MODEL}"
+          },
+          "weight": 1
+        }
+      ],
+      "custom_provider_config": {
+        "base_provider_type": "openai"
+      },
+      "network_config": {
+        "base_url": "http://gateway-model-audio:8080",
+        "allow_private_network": true,
+        "max_retries": 0
+      }
+    },
     "rehearsal": {
       "keys": [{"name": "mock", "value": "demo-unused", "models": ["rehearsal"], "weight": 1}],
       "custom_provider_config": {"base_provider_type": "openai"},

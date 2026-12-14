@@ -31,6 +31,6 @@ Expect **“Demo backend reached.”** with synthetic usage.
 
 ## Use OpenAI
 
-Set `OPENAI_API_KEY`, [reload](../operations.html), then replace `rehearsal` with
+Set `OPENAI_API_KEY`, [reload](../03-operations.md), then replace `rehearsal` with
 `openai` above. The working destination uses the base OpenAI settings and incurs
 charges. The failover command supports the mock or base OpenAI destination.

@@ -1,8 +1,9 @@
 ---
-title: Operations
+title: "3. Operations"
+permalink: /operations.html
 ---
 
-# Operations
+# 3. Operations
 
 ## Reload configuration
 
@@ -26,7 +27,7 @@ the file is read as data, never executed.
 | [gateways/praxis-ai/config.yaml](https://github.com/MooseStack/ai-gateway/blob/main/gateways/praxis-ai/config.yaml) | Translation filters, routes, credentials, retries |
 | [gateways/bifrost/config.json](https://github.com/MooseStack/ai-gateway/blob/main/gateways/bifrost/config.json) | Mock and unavailable providers; live aliases are generated |
 
-Ports bind to localhost. LiteLLM uses `sk-demo-local`; Praxis and Bifrost inference
+Ports bind to localhost. LiteLLM uses `demo-local`; Praxis and Bifrost inference
 requests need no authentication in this local demo.
 
 ### LiteLLM Admin UI
