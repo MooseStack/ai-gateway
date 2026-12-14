@@ -24,7 +24,6 @@ for gateway in "${gateways[@]}"; do
   if [[ "$gateway" == praxis ]]; then run_step 'Validating Praxis' validate_praxis; fi
 done
 run_step "Starting local models" bash scripts/models-up.sh
-run_step 'Starting mock backend' start_backend
 for gateway in "${gateways[@]}"; do
   run_step "Starting $gateway" "start_$gateway"
   run_step "Waiting for $gateway" python3 -m demo ready --gateway "$gateway"

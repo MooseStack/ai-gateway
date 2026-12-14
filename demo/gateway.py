@@ -39,10 +39,9 @@ def complete(base, model, messages, max_tokens=256, protocol="openai"):
         payload["model"] = f"{model}/{model}" if "/" not in model else model
         if protocol == "anthropic":
             path = "/anthropic/v1/messages"
-        if model in ("failover", "failover-rehearsal"):
+        if model == "failover":
             payload["model"] = "unavailable/demo-unavailable"
-            target = "rehearsal" if model == "failover-rehearsal" else "openai"
-            payload["fallbacks"] = [f"{target}/{target}"]
+            payload["fallbacks"] = ["openai/openai"]
     return request(base, path, payload)
 
 
@@ -67,8 +66,6 @@ def require_success(result):
 
 def show(result):
     status, body, headers, elapsed = result
-    if body.get("model") == "rehearsal":
-        print("REHEARSAL: synthetic response and usage; no provider call")
     print(f"HTTP {status} | {elapsed:.2f}s | model={body.get('model', '?')}")
     print(answer(body) if status == 200 else json.dumps(body, indent=2))
     print("usage:", json.dumps(body.get("usage", {})))

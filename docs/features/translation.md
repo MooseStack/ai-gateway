@@ -16,17 +16,14 @@ selects the backend. No Anthropic key is needed.
 
 The Python client selects the endpoint.
 
-## Compare without keys
+## Compare with OpenAI
+
+Set `OPENAI_API_KEY` and [reload](../03-operations.md). These calls incur OpenAI charges.
 
 ```bash
 for gateway in litellm praxis bifrost; do
-  python3 -m demo translate --gateway "$gateway" --model rehearsal
+  python3 -m demo translate --gateway "$gateway" --model openai
 done
 ```
 
-Expect **“Demo backend reached.”** in a Messages response; usage is synthetic.
-
-## Use OpenAI
-
-Set `OPENAI_API_KEY` and [reload](../03-operations.md). Replace `rehearsal` with
-`openai` in the loop above. Calls incur OpenAI charges.
+Expect an Anthropic Messages response containing the model’s answer.

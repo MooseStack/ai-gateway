@@ -6,7 +6,7 @@ title: Overview
 
 Compare **LiteLLM**, **Praxis AI**, and **Bifrost** with the same Python client.
 Start with local inference (no provider keys needed), then use the feature demos
-to compare mock or live provider requests.
+to compare local or cloud model requests.
 
 1. [Quick start](01-quick-start.md): run local chat, embedding, and transcription requests.
 2. [Feature comparison](02-feature-comparison.md): compare gateway behavior and find feature demos.

@@ -56,14 +56,6 @@ filter_chains:
             upstream: openai-failover
             target_model: "${PRAXIS_OPENAI_MODEL}"
             paths: [/v1/chat/completions, /v1/messages]
-          - model: rehearsal
-            upstream: rehearsal
-            target_model: rehearsal
-            paths: [/v1/chat/completions, /v1/messages]
-          - model: failover-rehearsal
-            upstream: rehearsal-failover
-            target_model: rehearsal
-            paths: [/v1/chat/completions, /v1/messages]
       # Gemini offers its own OpenAI-compatible endpoint; no native Gemini adapter here.
       # GENERATED_REWRITES
       - filter: path_rewrite
@@ -151,19 +143,7 @@ filter_chains:
               max_retries: 1
               allow_non_idempotent: true
               retriable_conditions: [connect_failure]
-          - name: rehearsal
-            endpoints: ["gateway-demo-backend:8000"]
-          - name: rehearsal-failover
-            endpoints:
-              - address: "gateway-demo-backend:9"
-              - address: "gateway-demo-backend:8000"
-            load_balancer_strategy: round_robin
-            connection_timeout_ms: 1000
-            retry_policy:
-              max_retries: 1
-              allow_non_idempotent: true
-              retriable_conditions: [connect_failure]
 
 insecure_options:
-  allow_private_endpoints: true # local mock provider only
+  allow_private_endpoints: true # local model endpoints
   allow_private_upstreams: true

@@ -67,7 +67,9 @@ run_step "Stopping instruct compatibility service" remove_container gateway-inst
 for model in embedding instruct audio; do
   run_step "Stopping $model" remove_container "gateway-model-$model"
 done
-run_step 'Stopping mock backend' remove_container "$backend"
+if podman container exists gateway-demo-backend; then
+  run_step 'Removing legacy demo backend' remove_container gateway-demo-backend
+fi
 if podman network exists "$network"; then
   run_step 'Removing network' podman network rm "$network"
 fi

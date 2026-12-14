@@ -90,15 +90,6 @@
         "max_retries": 0
       }
     },
-    "rehearsal": {
-      "keys": [{"name": "mock", "value": "demo-unused", "models": ["rehearsal"], "weight": 1}],
-      "custom_provider_config": {"base_provider_type": "openai"},
-      "network_config": {
-        "base_url": "http://gateway-demo-backend:8000",
-        "allow_private_network": true,
-        "max_retries": 0
-      }
-    },
     "unavailable": {
       "keys": [{"name": "unavailable", "value": "demo-unused", "models": ["*"], "weight": 1}],
       "custom_provider_config": {"base_provider_type": "openai"},

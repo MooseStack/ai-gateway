@@ -25,7 +25,7 @@ the file is read as data, never executed.
 | --- | --- |
 | [gateways/litellm/config.yaml](https://github.com/MooseStack/ai-gateway/blob/main/gateways/litellm/config.yaml) | Model aliases, fallbacks, token budget |
 | [gateways/praxis-ai/config.yaml](https://github.com/MooseStack/ai-gateway/blob/main/gateways/praxis-ai/config.yaml) | Translation filters, routes, credentials, retries |
-| [gateways/bifrost/config.json](https://github.com/MooseStack/ai-gateway/blob/main/gateways/bifrost/config.json) | Mock and unavailable providers; live aliases are generated |
+| [gateways/bifrost/config.json](https://github.com/MooseStack/ai-gateway/blob/main/gateways/bifrost/config.json) | Local models and unavailable provider; live aliases are generated |
 
 Ports bind to localhost. LiteLLM uses `demo-local`; Praxis and Bifrost inference
 requests need no authentication in this local demo.
@@ -76,7 +76,7 @@ UI edits persist unless the corresponding file configuration changes. Request
 logging is enabled, with logs stored in `/app/data/logs.db` on the same volume.
 New demo requests appear in the dashboard at <http://localhost:8081/workspace/dashboard>
 and the UI's Logs view, including request/response content and token usage.
-Rehearsal usage is synthetic; requests made while logging was disabled are not
+Requests made while logging was disabled are not
 backfilled. After changing the template, recreate Bifrost with
 `bash podman-down.sh bifrost` followed by `bash podman-up.sh bifrost`.
 
@@ -100,7 +100,7 @@ These shared credentials are for local use only.
 | Limits command refuses a gateway | Only LiteLLM has this demo configured |
 
 Shutdown deletes each selected gateway's generated configuration. Stopping the
-last gateway also removes `.generated/`, the mock container, and the network.
+last gateway also removes `.generated/`, the local model containers, and the network.
 The next startup regenerates the configuration files.
 
 ## Publish GitHub Pages

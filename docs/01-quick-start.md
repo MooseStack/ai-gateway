@@ -50,26 +50,13 @@ LiteLLM and Bifrost use a small upstream bridge
 for OBeaver chat because the model reports unknown usage as negative counts;
 the bridge omits that optional field rather than inventing counts.
 
-## 2. Try the mock rehearsal
+## 2. Compare local chat
 
 ```bash
 python3 -m demo
 ```
 
-All three gateways should return
-**“Demo backend reached.”** for chat and Anthropic request translation, with
-synthetic token counts and no API keys.
-
-### Compare failover
-
-```bash
-for gateway in litellm praxis bifrost; do
-  python3 -m demo failover --gateway "$gateway" --model rehearsal
-done
-```
-
-See [failover](features/failover.md) for how recovery differs, or choose another
-[feature](02-feature-comparison.md).
+Each gateway sends the prompt to the local `instruct` model. No provider key is needed.
 
 ## 3. Try OpenAI (optional)
 

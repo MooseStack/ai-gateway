@@ -47,18 +47,6 @@ model_list:
       api_base: http://127.0.0.1:9/v1
       api_key: demo-unused
       timeout: 2
-  - model_name: failover-rehearsal
-    litellm_params:
-      model: openai/demo-unavailable
-      api_base: http://127.0.0.1:9/v1
-      api_key: demo-unused
-      timeout: 2
-  # No provider call: checks plumbing only, never use this for benchmarks.
-  - model_name: rehearsal
-    litellm_params:
-      model: openai/gpt-4.1-mini
-      api_base: http://gateway-demo-backend:8000/v1
-      api_key: demo-unused
 
 router_settings:
   num_retries: 0
@@ -66,7 +54,6 @@ router_settings:
   optional_pre_call_checks: [enforce_model_rate_limits]
   fallbacks:
     - failover: [openai]
-    - failover-rehearsal: [rehearsal]
 
 general_settings:
   master_key: demo-local

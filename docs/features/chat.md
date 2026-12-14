@@ -10,7 +10,7 @@ Output includes the answer, latency, model ID, and token usage.
 | Behavior | LiteLLM | Praxis AI | Bifrost |
 | --- | --- | --- | --- |
 | Live model selection | `openai` alias | `openai` route | `openai/openai` provider + alias |
-| Mock model | `rehearsal` | `rehearsal` | `rehearsal/rehearsal` |
+| Local model | `instruct` | `instruct` | `instruct/instruct` |
 
 The Python client supplies Bifrost's provider prefix.
 
@@ -18,11 +18,11 @@ The Python client supplies Bifrost's provider prefix.
 
 ```bash
 for gateway in litellm praxis bifrost; do
-  python3 -m demo chat --gateway "$gateway" --model rehearsal
+  python3 -m demo chat --gateway "$gateway" --model instruct
 done
 ```
 
-Expect **“Demo backend reached.”** and synthetic usage from all three.
+Each gateway returns a locally generated answer. Usage may be absent if the model does not report token counts.
 
 ## Use OpenAI
 

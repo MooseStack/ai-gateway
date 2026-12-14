@@ -82,8 +82,6 @@ def check_quality(rows):
 
 
 def benchmark(args, base):
-    if any("rehearsal" in alias for alias in (args.model, args.judge_model or "")):
-        raise ValueError("The rehearsal model cannot measure savings or judge quality")
     rows = collect_trials(args, base)
     print(f"Input token reduction: {input_reduction(rows):.1f}%")
     print("Judge calls are separate overhead; no dollar-cost or latency-saving claim is made.")

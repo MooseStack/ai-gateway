@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Shared target selection and container lifecycle. Source from the repository root.
 network=gateway-demo
-backend=gateway-demo-backend
 
 select_gateways() {
   local target=${1:-all}

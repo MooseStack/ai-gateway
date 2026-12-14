@@ -24,13 +24,13 @@ Unconfigured features do not imply a lack of product support.
 
 | Mode | Keys | Use for |
 | --- | --- | --- |
-| `--model rehearsal` | None | Chat, translation, failover, readiness |
+| `--model instruct` | None | Local chat |
 | `--model openai` | `OPENAI_API_KEY` | Live answers and prompt benchmarks |
 | `providers --models …` | Selected provider keys | Compare configured providers or deployments |
 
-The default `python3 -m demo` compares chat and translation across all gateways.
-Other commands default to LiteLLM and the live `openai` alias; specify
+The default `python3 -m demo` compares local chat across all gateways.
+Other commands default to LiteLLM. Chat uses `instruct`; translation and benchmarks use `openai`. Specify
 `--gateway` and `--model` to change them.
 
 See [quick start](01-quick-start.md) for setup and the feature links above for demos.
-Mock answers and usage are synthetic; live requests incur provider charges.
+Cloud provider requests may incur charges.

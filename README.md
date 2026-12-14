@@ -27,6 +27,7 @@ Use `POST /v1/chat/completions`, `POST /v1/embeddings`, or `POST /v1/audio/trans
 | Nemotron 3.5 ASR | `http://127.0.0.1:8183/v1/audio/transcriptions` |
 
 
+
 ## Guides
 
 1. [Quick start](docs/01-quick-start.md)

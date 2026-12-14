@@ -18,16 +18,15 @@ class BifrostTests(unittest.TestCase):
                 self.assertEqual(payload["model"], "openai_2/openai_2")
                 self.assertEqual(payload["messages"], [{"role": "user", "content": "hello"}])
 
-    def test_failover_targets_match_rehearsal_or_live_selection(self):
-        for model, target in (("failover-rehearsal", "rehearsal"), ("failover", "openai")):
-            with self.subTest(model=model), patch("demo.gateway.request") as request:
-                chat(URLS["bifrost"], model, "hello")
-                payload = request.call_args.args[2]
-                self.assertEqual(payload["model"], "unavailable/demo-unavailable")
-                self.assertEqual(payload["fallbacks"], [f"{target}/{target}"])
+    def test_failover_targets_openai(self):
+        with patch("demo.gateway.request") as request:
+            chat(URLS["bifrost"], "failover", "hello")
+        payload = request.call_args.args[2]
+        self.assertEqual(payload["model"], "unavailable/demo-unavailable")
+        self.assertEqual(payload["fallbacks"], ["openai/openai"])
 
-    def test_readiness_routes_only_to_mock_provider(self):
+    def test_readiness_routes_only_to_local_provider(self):
         with patch("demo.readiness.request", return_value=(
                 200, {"choices": [{"message": {"content": "ok"}}]}, {}, 0)) as request:
             check_ready("bifrost")
-        self.assertEqual(request.call_args.args[2]["model"], "rehearsal/rehearsal")
+        self.assertEqual(request.call_args.args[2]["model"], "instruct/instruct")

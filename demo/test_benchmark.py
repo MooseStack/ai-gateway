@@ -69,12 +69,6 @@ class BenchmarkTests(unittest.TestCase):
         judge.assert_called_once_with("http://praxis-only:8080", "openai", benchmark.FACTS)
         self.assertEqual(row["gateway"], "praxis")
 
-    def test_rehearsal_cannot_be_benchmarked(self):
-        for model, judge in [("rehearsal", None), ("failover-rehearsal", None), ("test", "rehearsal")]:
-            args = argparse.Namespace(model=model, judge_model=judge)
-            with self.subTest(model=model, judge=judge), self.assertRaisesRegex(ValueError, "cannot measure"):
-                benchmark.benchmark(args, "unused")
-
     def test_quality_failure_still_saves_answers_for_review(self):
         with tempfile.TemporaryDirectory() as directory:
             args = argparse.Namespace(model="test", judge_model=None, gateway="litellm", runs=1,

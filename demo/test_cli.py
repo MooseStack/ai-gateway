@@ -10,11 +10,11 @@ from demo import cli, commands
 
 
 class ComparisonTests(unittest.TestCase):
-    def test_guided_demo_defaults_to_rehearsal_on_all_gateways(self):
+    def test_guided_demo_defaults_to_instruct_on_all_gateways(self):
         with patch("sys.argv", ["demo"]):
             args = cli.parse_args()
         self.assertEqual(args.command, "compare")
-        self.assertEqual(args.model, "rehearsal")
+        self.assertEqual(args.model, "instruct")
         self.assertIsNone(args.gateway)
         calls = []
 
@@ -26,8 +26,7 @@ class ComparisonTests(unittest.TestCase):
 
         with patch.object(commands, "chat", side_effect=respond), contextlib.redirect_stdout(io.StringIO()):
             commands.run_compare(args)
-        self.assertEqual(calls, [(url, "rehearsal", protocol)
-                                for protocol in ("openai", "anthropic") for url in cli.URLS.values()])
+        self.assertEqual(calls, [(url, "instruct", "openai") for url in cli.URLS.values()])
 
     def test_live_walkthrough_can_target_one_gateway(self):
         with patch("sys.argv", ["demo", "--model", "openai", "--gateway", "praxis"]):
@@ -41,7 +40,7 @@ class ComparisonTests(unittest.TestCase):
             self.assertEqual(action.call_args.args[0].model, "openai")
 
     def test_unavailable_gateway_explains_how_to_start_it(self):
-        args = argparse.Namespace(gateway="praxis", model="rehearsal", prompt="hello")
+        args = argparse.Namespace(gateway="praxis", model="instruct", prompt="hello")
         with patch.object(commands, "chat", side_effect=URLError("refused")), \
                 contextlib.redirect_stdout(io.StringIO()), \
                 self.assertRaisesRegex(ValueError, "bash podman-up.sh praxis-ai"):

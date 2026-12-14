@@ -10,15 +10,13 @@ from .readiness import ready
 
 def run_compare(args):
     gateways = [args.gateway] if args.gateway else list(URLS)
-    if args.model == "rehearsal":
-        print("Local rehearsal: no API keys or provider access needed.")
-        print("Answers and token counts are synthetic; this checks gateway behavior.")
-    else:
-        print(f"Live comparison using {args.model}. Provider charges apply.")
+    print(f"Comparing gateways using {args.model}.")
     steps = [
         ("Send a chat request", "Each gateway accepts an OpenAI-style request.", run_chat),
-        ("Translate a request", "Send Anthropic's message format to the same model. No Anthropic key needed.", run_translate),
     ]
+    if args.model != "instruct":
+        steps.append(
+            ("Translate a request", "Send Anthropic's message format to the same model. No Anthropic key needed.", run_translate))
     for number, (title, explanation, action) in enumerate(steps, 1):
         print(f"\nStep {number}/{len(steps)}: {title}\n{explanation}")
         for gateway in gateways:
@@ -28,7 +26,7 @@ def run_compare(args):
             except (URLError, TimeoutError, OSError) as error:
                 raise ValueError(f"Cannot reach {gateway}. Start it with bash podman-up.sh "
                                  f"{'praxis-ai' if gateway == 'praxis' else gateway}: {error}") from error
-    print("\nComparison complete. Selected gateways handled chat and message translation.")
+    print("\nComparison complete.")
 
 
 def run_chat(args):
@@ -73,11 +71,7 @@ def run_limits(args):
 
 
 def run_failover(args):
-    model = "failover"
-    if args.model == "rehearsal":
-        model = "failover-rehearsal"
-        print("REHEARSAL: failover target is mocked; usage is synthetic")
-    result = chat(URLS[args.gateway], model, args.prompt)
+    result = chat(URLS[args.gateway], "failover", args.prompt)
     show(result)
     require_success(result)
 
