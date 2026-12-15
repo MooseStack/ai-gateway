@@ -99,9 +99,9 @@ These shared credentials are for local use only.
 | No visible Praxis retry | The working endpoint may be selected first; inspect logs |
 | Limits command refuses a gateway | Only LiteLLM has this demo configured |
 
-Shutdown deletes each selected gateway's generated configuration. Stopping the
-last gateway also removes `.generated/`, the local model containers, and the network.
-The next startup regenerates the configuration files.
+Shutdown preserves the tracked configuration files in `.generated/`. Stopping the
+last gateway removes the local model containers and the network. The next startup
+regenerates the configs; changes to model names or deployment aliases can appear in Git diffs.
 
 ## Publish GitHub Pages
 

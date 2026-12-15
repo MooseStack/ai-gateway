@@ -1,0 +1,59 @@
+# One client API; the alias selects the provider and LiteLLM adapts its wire format.
+model_list:
+  - model_name: embedding
+    litellm_params:
+      model: "openai/qwen3-embedding-0.6b"
+      api_base: http://gateway-model-embedding:8080/v1
+      api_key: demo-unused
+    model_info:
+      mode: embedding
+  - model_name: instruct
+    litellm_params:
+      model: "openai/qwen3-0.6b"
+      api_base: http://gateway-instruct-api:8080/v1
+      api_key: demo-unused
+    model_info:
+      mode: chat
+  - model_name: audio
+    litellm_params:
+      model: "openai/nemotron-3.5-asr-streaming-0.6b"
+      api_base: http://gateway-model-audio:8080/v1
+      api_key: demo-unused
+    model_info:
+      mode: audio_transcription
+
+  - model_name: openai
+    litellm_params:
+      model: os.environ/OPENAI_MODEL
+      api_key: os.environ/OPENAI_API_KEY
+  - model_name: anthropic
+    litellm_params:
+      model: os.environ/ANTHROPIC_MODEL
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: google
+    litellm_params:
+      model: os.environ/GEMINI_MODEL
+      api_key: os.environ/GEMINI_API_KEY
+  # Small input-token/minute budget; independent of the openai alias.
+  - model_name: limited
+    litellm_params:
+      model: os.environ/OPENAI_MODEL
+      api_key: os.environ/OPENAI_API_KEY
+      itpm: 100
+  # Intentionally unreachable deployment, for a repeatable failover demonstration.
+  - model_name: failover
+    litellm_params:
+      model: openai/demo-unavailable
+      api_base: http://127.0.0.1:9/v1
+      api_key: demo-unused
+      timeout: 2
+
+router_settings:
+  num_retries: 0
+  enable_pre_call_checks: true
+  optional_pre_call_checks: [enforce_model_rate_limits]
+  fallbacks:
+    - failover: [openai]
+
+general_settings:
+  master_key: demo-local

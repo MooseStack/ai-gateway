@@ -1,0 +1,187 @@
+{
+  "$schema": "https://www.getbifrost.ai/schema",
+  "disable_onboarding": true,
+  "config_store": {
+    "enabled": true,
+    "type": "sqlite",
+    "config": {
+      "path": "/app/data/config.db"
+    }
+  },
+  "logs_store": {
+    "enabled": true,
+    "type": "sqlite",
+    "config": {
+      "path": "/app/data/logs.db"
+    }
+  },
+  "client": {
+    "enable_logging": true,
+    "enforce_auth_on_inference": false
+  },
+  "governance": {
+    "auth_config": {
+      "admin_username": "demo",
+      "admin_password": "demo",
+      "is_enabled": true
+    }
+  },
+  "plugins": [
+    {
+      "name": "governance",
+      "enabled": false
+    }
+  ],
+  "providers": {
+    "embedding": {
+      "keys": [
+        {
+          "name": "embedding",
+          "value": "demo-unused",
+          "models": [
+            "embedding"
+          ],
+          "aliases": {
+            "embedding": "qwen3-embedding-0.6b"
+          },
+          "weight": 1
+        }
+      ],
+      "custom_provider_config": {
+        "base_provider_type": "openai"
+      },
+      "network_config": {
+        "base_url": "http://gateway-model-embedding:8080",
+        "allow_private_network": true,
+        "max_retries": 0
+      }
+    },
+    "instruct": {
+      "keys": [
+        {
+          "name": "instruct",
+          "value": "demo-unused",
+          "models": [
+            "instruct"
+          ],
+          "aliases": {
+            "instruct": "qwen3-0.6b"
+          },
+          "weight": 1
+        }
+      ],
+      "custom_provider_config": {
+        "base_provider_type": "openai"
+      },
+      "network_config": {
+        "base_url": "http://gateway-instruct-api:8080",
+        "allow_private_network": true,
+        "max_retries": 0
+      }
+    },
+    "audio": {
+      "keys": [
+        {
+          "name": "audio",
+          "value": "demo-unused",
+          "models": [
+            "audio"
+          ],
+          "aliases": {
+            "audio": "nemotron-3.5-asr-streaming-0.6b"
+          },
+          "weight": 1
+        }
+      ],
+      "custom_provider_config": {
+        "base_provider_type": "openai"
+      },
+      "network_config": {
+        "base_url": "http://gateway-model-audio:8080",
+        "allow_private_network": true,
+        "max_retries": 0
+      }
+    },
+    "unavailable": {
+      "keys": [
+        {
+          "name": "unavailable",
+          "value": "demo-unused",
+          "models": [
+            "*"
+          ],
+          "weight": 1
+        }
+      ],
+      "custom_provider_config": {
+        "base_provider_type": "openai"
+      },
+      "network_config": {
+        "base_url": "http://127.0.0.1:9",
+        "default_request_timeout_in_seconds": 2,
+        "max_retries": 0
+      }
+    },
+    "openai": {
+      "keys": [
+        {
+          "name": "openai",
+          "value": "env.OPENAI_API_KEY",
+          "models": [
+            "openai"
+          ],
+          "aliases": {
+            "openai": "gpt-4.1-mini"
+          },
+          "weight": 1
+        }
+      ],
+      "network_config": {
+        "max_retries": 0
+      }
+    },
+    "anthropic": {
+      "keys": [
+        {
+          "name": "anthropic",
+          "value": "env.ANTHROPIC_API_KEY",
+          "models": [
+            "anthropic"
+          ],
+          "aliases": {
+            "anthropic": "claude-sonnet-4-5"
+          },
+          "weight": 1
+        }
+      ],
+      "network_config": {
+        "max_retries": 0
+      }
+    },
+    "google": {
+      "keys": [
+        {
+          "name": "google",
+          "value": "env.GEMINI_API_KEY",
+          "models": [
+            "google"
+          ],
+          "aliases": {
+            "google": "gemini-2.5-flash"
+          },
+          "weight": 1
+        }
+      ],
+      "network_config": {
+        "max_retries": 0,
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai"
+      },
+      "custom_provider_config": {
+        "base_provider_type": "openai",
+        "request_path_overrides": {
+          "chat_completion": "/chat/completions"
+        }
+      }
+    }
+  }
+}

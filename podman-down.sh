@@ -50,10 +50,6 @@ for gateway in "${gateways[@]}"; do
       bifrost) run_step 'Deleting Bifrost UI data' remove_volume gateway-bifrost-data ;;
     esac
   fi
-  case "$gateway" in
-    bifrost) rm -f -- .generated/bifrost.json ;;
-    *) rm -f -- ".generated/$gateway.yaml" ;;
-  esac
 done
 # Keep shared resources while any gateway remains.
 for gateway in litellm praxis bifrost; do
@@ -62,7 +58,6 @@ for gateway in litellm praxis bifrost; do
     exit 0
   fi
 done
-rm -rf -- .generated
 run_step "Stopping instruct compatibility service" remove_container gateway-instruct-api
 for model in embedding instruct audio; do
   run_step "Stopping $model" remove_container "gateway-model-$model"
