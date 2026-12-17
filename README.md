@@ -1,5 +1,7 @@
 # LiteLLM vs Praxis AI vs Bifrost
 
+GitHub Pages: [moosestack.github.io/ai-gateway/](https://moosestack.github.io/ai-gateway/)
+
 Showcasing the features of different AI Gateways that proxy to different types of models.
 
 ## Prerequisites:
@@ -34,5 +36,3 @@ Use `POST /v1/chat/completions`, `POST /v1/embeddings`, or `POST /v1/audio/trans
 2. [Feature comparison](docs/02-feature-comparison.md)
 3. [Operations](docs/03-operations.md)
 4. [Development](docs/04-development.md)
-
-Browse the same guides on [GitHub Pages](https://moosestack.github.io/ai-gateway/).
