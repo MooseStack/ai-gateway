@@ -20,7 +20,6 @@ def run_compare(args):
     for number, (title, explanation, action) in enumerate(steps, 1):
         print(f"\nStep {number}/{len(steps)}: {title}\n{explanation}")
         for gateway in gateways:
-            print(f"\n--- {gateway} ---", flush=True)
             try:
                 action(argparse.Namespace(**{**vars(args), "gateway": gateway}))
             except (URLError, TimeoutError, OSError) as error:
@@ -30,6 +29,7 @@ def run_compare(args):
 
 
 def run_chat(args):
+    print(f"\n--- {args.gateway} ---", flush=True)
     result = chat(URLS[args.gateway], args.model, args.prompt)
     show(result)
     body = require_success(result)
@@ -38,6 +38,7 @@ def run_chat(args):
 
 
 def run_translate(args):
+    print(f"\n--- {args.gateway} ---", flush=True)
     result = chat(URLS[args.gateway], args.model, args.prompt, protocol="anthropic")
     show(result)
     body = require_success(result)

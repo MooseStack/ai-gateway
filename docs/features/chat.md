@@ -17,13 +17,25 @@ The Python client supplies Bifrost's provider prefix.
 
 ## Compare without keys
 
+Use the local `qwen3.5-2b` model to see prompt, completion, and total token
+counts under each gateway's heading:
+
+```bash
+python3 -m demo --model qwen3.5-2b
+```
+
+To run the chat command separately for each gateway:
+
 ```bash
 for gateway in litellm praxis bifrost; do
-  python3 -m demo chat --gateway "$gateway" --model qwen3-0.6b
+  python3 -m demo chat --gateway "$gateway" --model qwen3.5-2b
 done
 ```
 
-Each gateway returns a locally generated answer. Usage may be absent if the model does not report token counts.
+Without `--model`, the demo defaults to `qwen3-0.6b`. Its OBeaver server
+reports unknown counts as `-1`, which Praxis passes through. A bridge removes
+those counts for LiteLLM and Bifrost. Zeros from LiteLLM and `null` from
+Bifrost mean usage is unavailable, not that the request used no tokens.
 
 ## Use OpenAI
 

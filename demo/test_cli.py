@@ -10,6 +10,14 @@ from demo import cli, commands
 
 
 class ComparisonTests(unittest.TestCase):
+    def test_standalone_chat_labels_each_gateway(self):
+        result = 200, {"choices": [{"message": {"content": "ok"}}]}, {}, 0.1
+        for gateway in cli.URLS:
+            with self.subTest(gateway=gateway), patch("sys.argv", ["demo", "chat", "--gateway", gateway]), \
+                    patch.object(commands, "chat", return_value=result), contextlib.redirect_stdout(io.StringIO()) as output:
+                cli.run()
+                self.assertTrue(output.getvalue().startswith(f"\n--- {gateway} ---\nHTTP 200"))
+
     def test_guided_demo_defaults_to_local_chat_on_all_gateways(self):
         with patch("sys.argv", ["demo"]):
             args = cli.parse_args()

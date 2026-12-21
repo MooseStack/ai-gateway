@@ -36,7 +36,7 @@ For example, send a native chat request to Praxis:
 ```bash
 curl -sS http://127.0.0.1:8080/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"qwen3-0.6b","messages":[{"role":"user","content":"Say hello."}]}'
+  -d '{"model":"qwen3.5-2b","messages":[{"role":"user","content":"Say hello."}]}'
 ```
 
 Use `POST /v1/embeddings` with JSON fields `model` and `input`, or
@@ -57,17 +57,25 @@ The bundled llama.cpp chat server can use up to 128 tokens for reasoning. The sm
 
 Older role-based keys still work when the new key is unset.
 
-LiteLLM and Bifrost use a small upstream bridge
-for OBeaver chat because the model reports unknown usage as negative counts;
-the bridge omits that optional field rather than inventing counts.
-
 ## 2. Compare local chat
 
+Run the same prompt through LiteLLM, Praxis, and Bifrost using the local
+`qwen3.5-2b` model. No provider key is needed.
+
 ```bash
-python3 -m demo
+python3 -m demo --model qwen3.5-2b
 ```
 
-Each gateway sends the prompt to the local `qwen3-0.6b` model. No provider key is needed.
+Each gateway has its own heading. Under it, you'll see the HTTP status,
+latency, model ID, answer, and token usage. To run just one gateway:
+
+```bash
+python3 -m demo chat --gateway praxis --model qwen3.5-2b
+```
+
+Without `--model`, the demo defaults to `qwen3-0.6b`. Its OBeaver server
+reports unknown token counts as `-1` through Praxis. A bridge removes those
+counts for LiteLLM and Bifrost, so you may see zeros or `null` instead.
 
 ## 3. Try OpenAI (optional)
 
