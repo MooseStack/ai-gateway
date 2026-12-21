@@ -39,11 +39,8 @@
           "name": "embedding",
           "value": "demo-unused",
           "models": [
-            "embedding"
+            "qwen3-embedding-0.6b"
           ],
-          "aliases": {
-            "embedding": "qwen3-embedding-0.6b"
-          },
           "weight": 1
         }
       ],
@@ -56,17 +53,14 @@
         "max_retries": 0
       }
     },
-    "instruct": {
+    "chat_1": {
       "keys": [
         {
-          "name": "instruct",
+          "name": "chat_1",
           "value": "demo-unused",
           "models": [
-            "instruct"
+            "qwen3-0.6b"
           ],
-          "aliases": {
-            "instruct": "qwen3-0.6b"
-          },
           "weight": 1
         }
       ],
@@ -74,22 +68,19 @@
         "base_provider_type": "openai"
       },
       "network_config": {
-        "base_url": "http://gateway-instruct-api:8080",
+        "base_url": "http://gateway-chat-1-api:8080",
         "allow_private_network": true,
         "max_retries": 0
       }
     },
-    "audio": {
+    "chat_2": {
       "keys": [
         {
-          "name": "audio",
+          "name": "chat_2",
           "value": "demo-unused",
           "models": [
-            "audio"
+            "qwen3.5-2b"
           ],
-          "aliases": {
-            "audio": "nemotron-3.5-asr-streaming-0.6b"
-          },
           "weight": 1
         }
       ],
@@ -97,7 +88,27 @@
         "base_provider_type": "openai"
       },
       "network_config": {
-        "base_url": "http://gateway-model-audio:8080",
+        "base_url": "http://gateway-model-chat-2:8080",
+        "allow_private_network": true,
+        "max_retries": 0
+      }
+    },
+    "asr": {
+      "keys": [
+        {
+          "name": "asr",
+          "value": "demo-unused",
+          "models": [
+            "nemotron-3.5-asr-streaming-0.6b"
+          ],
+          "weight": 1
+        }
+      ],
+      "custom_provider_config": {
+        "base_provider_type": "openai"
+      },
+      "network_config": {
+        "base_url": "http://gateway-model-asr:8080",
         "allow_private_network": true,
         "max_retries": 0
       }

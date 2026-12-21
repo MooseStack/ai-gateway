@@ -1,13 +1,13 @@
 """Render Bifrost provider aliases and credential references."""
 import json
 
-from ..settings import DEFAULT_MODELS, PROVIDERS, numbered_models
+from ..settings import LOCAL_PROVIDERS, DEFAULT_MODELS, PROVIDERS, numbered_models
 
 
 def render(root, values):
     config = json.loads((root / "gateways/bifrost/config.json").read_text())
-    for role in ("instruct", "audio", "embedding"):
-        config["providers"][role]["keys"][0]["aliases"][role] = values[f"LOCAL_{role.upper()}_MODEL"]
+    for provider, key in LOCAL_PROVIDERS.items():
+        config["providers"][provider]["keys"][0]["models"] = [values[key]]
     deployments = [(alias, f"{provider}_MODEL", f"{provider}_API_KEY", prefix, host)
                    for provider, (alias, prefix, host) in PROVIDERS.items()]
     deployments.extend(numbered_models(values))

@@ -3,7 +3,7 @@ import time
 from urllib.error import URLError
 from urllib.request import urlopen
 
-from .gateway import URLS, request, require_success
+from .gateway import DEFAULT_CHAT, URLS, bifrost_model, request, require_success
 
 
 def check_ready(name):
@@ -14,7 +14,7 @@ def check_ready(name):
                 raise ValueError("LiteLLM is not ready")
     else:
         result = request(URLS[name], "/v1/chat/completions", {
-            "model": "instruct/instruct" if name == "bifrost" else "instruct", "max_tokens": 128,
+            "model": bifrost_model(DEFAULT_CHAT) if name == "bifrost" else DEFAULT_CHAT, "max_tokens": 256,
             "messages": [{"role": "user", "content": "hi"}],
         }, timeout=90)
         body = require_success(result)

@@ -29,4 +29,16 @@ class BifrostTests(unittest.TestCase):
         with patch("demo.readiness.request", return_value=(
                 200, {"choices": [{"message": {"content": "ok"}}]}, {}, 0)) as request:
             check_ready("bifrost")
-        self.assertEqual(request.call_args.args[2]["model"], "instruct/instruct")
+        self.assertEqual(request.call_args.args[2]["model"], "chat_1/qwen3-0.6b")
+
+
+class ReasoningTests(unittest.TestCase):
+    def test_smoke_requests_leave_room_for_answers_without_disabling_reasoning(self):
+        import json
+        from demo.test_models_client import LOCAL_CHAT, native_request
+
+        for gateway in URLS:
+            for model in LOCAL_CHAT:
+                payload = json.loads(native_request(gateway, model, b"").data)
+                self.assertNotIn("reasoning_effort", payload)
+                self.assertGreater(payload["max_tokens"], 128)

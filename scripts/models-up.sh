@@ -6,15 +6,25 @@ source scripts/common.sh
 if ! podman network exists "$network"; then podman network create "$network"; fi
 start_model() {
   local role=$1 port=$2 image
-  image=$(python3 -m demo.settings "LOCAL_${role^^}_IMAGE")
-  start_container "gateway-model-$role" -p "127.0.0.1:$port:8080" "$image"
+  image=$(python3 -m demo.settings "$role")
+  local -a args=()
+  # Preserve the image's model paths and flags; only tune llama.cpp chat servers.
+  if [[ $role == chat-* ]]; then
+    podman image exists "$image" || podman pull "$image"
+    if [[ $(podman image inspect --format '{{.Config.Entrypoint}}' "$image") == '[/app/llama-server]' ]]; then
+      mapfile -t args < <(podman image inspect --format '{{range .Config.Cmd}}{{println .}}{{end}}' "$image" | sed '/^$/d')
+      args+=(--reasoning-budget 128)
+    fi
+  fi
+  start_container "gateway-model-$role" -p "127.0.0.1:$port:8080" "$image" "${args[@]}"
 }
 
 start_model embedding 8181
-start_model instruct 8182
-start_model audio 8183
+start_model chat-1 8182
+start_model asr 8183
+start_model chat-2 8184
 # LiteLLM and Bifrost require nonnegative usage when present.
-start_container gateway-instruct-api -v "$PWD/demo/chat_proxy.py:/app/chat_proxy.py:ro,Z" \
+start_container gateway-chat-1-api -v "$PWD/demo/chat_proxy.py:/app/chat_proxy.py:ro,Z" \
   docker.io/library/python:3.12-slim python /app/chat_proxy.py
 
 python3 - <<'PY'
@@ -22,7 +32,7 @@ import json
 import time
 from urllib.request import urlopen
 
-for name, port in (("embedding", 8181), ("instruct", 8182), ("audio", 8183)):
+for name, port in (("embedding", 8181), ("chat-1", 8182), ("asr", 8183), ("chat-2", 8184)):
     deadline = time.monotonic() + 120
     while True:
         try:

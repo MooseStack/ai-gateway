@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from demo.config import render_configs
-from demo.settings import numbered_models, read_env
+from demo.settings import LOCAL_PROVIDERS, local_settings, numbered_models, read_env
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -85,15 +85,22 @@ class ConfigTests(unittest.TestCase):
             render_configs(ROOT, {"OPENAI_API_KEY_2": "secret"})
 
     def test_local_model_names_are_used_by_each_gateway(self):
-        models = {"instruct": "custom-chat", "audio": "custom-asr", "embedding": "custom-embed"}
-        configs = render_configs(ROOT, {f"LOCAL_{role.upper()}_MODEL": name
-                                        for role, name in models.items()})
+        configs = render_configs(ROOT, {key: f"custom-{role}" for role, key in LOCAL_PROVIDERS.items()})
         providers = json.loads(configs["bifrost.json"])["providers"]
-        for role, name in models.items():
-            self.assertEqual(providers[role]["keys"][0]["aliases"], {role: name})
+        for role in LOCAL_PROVIDERS:
+            name = f"custom-{role}"
+            self.assertEqual(providers[role]["keys"][0]["models"], [name])
+            self.assertIn(f'model_name: "{name}"', configs["litellm.yaml"])
             self.assertIn(f'model: "openai/{name}"', configs["litellm.yaml"])
-            if role != "audio":  # Praxis forwards the multipart model field unchanged.
+            if role != "asr":
+                self.assertIn(f'- model: "{name}"', configs["praxis.yaml"])
                 self.assertIn(f'target_model: "{name}"', configs["praxis.yaml"])
+
+    def test_legacy_settings_and_new_key_precedence(self):
+        values = local_settings(ROOT, {"LOCAL_AUDIO_IMAGE": "old-image", "LOCAL_AUDIO_MODEL": "old",
+                                       "LOCAL_ASR_MODEL_ID": "new"})
+        self.assertEqual(values["LOCAL_ASR_IMAGE"], "old-image")
+        self.assertEqual(values["LOCAL_ASR_MODEL_ID"], "new")
 
     def test_env_is_read_as_data(self):
         with tempfile.TemporaryDirectory() as directory:

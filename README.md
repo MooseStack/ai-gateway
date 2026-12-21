@@ -25,9 +25,9 @@ Use `POST /v1/chat/completions`, `POST /v1/embeddings`, or `POST /v1/audio/trans
 | Model | Direct endpoint (POST, bypasses the gateways) |
 | --- | --- |
 | Qwen3-0.6B | `http://127.0.0.1:8182/v1/chat/completions` |
+| Qwen3.5-2B | `http://127.0.0.1:8184/v1/chat/completions` |
 | Qwen3-Embedding-0.6B | `http://127.0.0.1:8181/v1/embeddings` |
 | Nemotron 3.5 ASR | `http://127.0.0.1:8183/v1/audio/transcriptions` |
-
 
 
 ## Guides

@@ -2,25 +2,29 @@
 import argparse
 import json
 import os
+import re
 import uuid
+from textwrap import indent
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from .gateway import URLS
-from .settings import local_settings, read_env
+from .gateway import LOCAL_CHAT, LOCAL_SETTINGS, URLS, bifrost_model
+from .settings import LOCAL_PROVIDERS
 
-PATHS = {"instruct": "chat/completions", "embedding": "embeddings", "audio": "audio/transcriptions"}
+GATEWAY_NAMES = {"litellm": "LiteLLM", "praxis": "Praxis AI", "bifrost": "Bifrost"}
+PATHS = {**dict.fromkeys(LOCAL_CHAT, "chat/completions"), "embedding": "embeddings", "asr": "audio/transcriptions"}
 
 
 def native_request(gateway, alias, audio):
     base = URLS[gateway]
-    model = f"{alias}/{alias}" if gateway == "bifrost" else alias
-    if alias == "audio":
-        if gateway == "praxis":
-            root = Path(__file__).resolve().parent.parent
-            env = root / ".env"
-            model = local_settings(root, read_env(env) if env.exists() else {})["LOCAL_AUDIO_MODEL"]
+    if alias in ("asr", "embedding"):
+        model = LOCAL_SETTINGS[LOCAL_PROVIDERS[alias]]
+        if gateway == "bifrost":
+            model = f"{alias}/{model}"
+    else:
+        model = bifrost_model(alias) if gateway == "bifrost" else alias
+    if alias == "asr":
         boundary = uuid.uuid4().hex
         content_type = f"multipart/form-data; boundary={boundary}"
         data = (f'--{boundary}\r\nContent-Disposition: form-data; name="model"\r\n\r\n{model}\r\n'
@@ -29,7 +33,7 @@ def native_request(gateway, alias, audio):
     else:
         prompt = "Say hello in one sentence."
         fields = ({"input": prompt} if alias == "embedding" else
-                  {"messages": [{"role": "user", "content": prompt}], "max_tokens": 128})
+                  {"messages": [{"role": "user", "content": prompt}], "max_tokens": 256})
         data = json.dumps({"model": model, **fields}).encode()
         content_type = "application/json"
     return Request(f"{base}/v1/{PATHS[alias]}", data=data, headers={
@@ -49,8 +53,12 @@ def check(req, alias):
         if not isinstance(vector, list) or not vector or not all(type(x) in (float, int) for x in vector):
             raise ValueError("Expected numeric embedding")
         return f"{len(vector)} dimensions"
-    text = body["text"] if alias == "audio" else body["choices"][0]["message"]["content"]
+    text = body["text"] if alias == "asr" else body["choices"][0]["message"]["content"]
+    if alias in LOCAL_CHAT and isinstance(text, str):
+        text = re.sub(r"^\s*<think>\s*</think>\s*", "", text)
     if not isinstance(text, str) or not text.strip():
+        if alias in LOCAL_CHAT and body["choices"][0].get("finish_reason") == "length":
+            raise ValueError("Token limit reached before the model returned an answer")
         raise ValueError("Expected nonempty text")
     return text.strip()
 
@@ -62,14 +70,20 @@ def main():
     args = parser.parse_args()
     audio = args.wav.read_bytes()
     failures = 0
-    for gateway in [args.gateway] if args.gateway else URLS:
+    gateways = [args.gateway] if args.gateway else URLS
+    for index, gateway in enumerate(gateways):
+        if index:
+            print()
+        print(f"{GATEWAY_NAMES[gateway]}  |  {URLS[gateway]}")
+        print("-" * 64)
         for alias in PATHS:
             req = native_request(gateway, alias, audio)
-            print(f"{gateway} {req.full_url} [{alias}]", flush=True)
+            model = LOCAL_SETTINGS[LOCAL_PROVIDERS[alias]] if alias in ("embedding", "asr") else alias
+            print(f"  {req.selector:<26} [{model}]", flush=True)
             try:
-                print(check(req, alias))
+                print(indent(check(req, alias), "    "))
             except (ValueError, OSError, KeyError, IndexError, TypeError) as error:
-                print(f"FAILED: {error}")
+                print(indent(f"FAILED: {error}", "    "))
                 failures += 1
     raise SystemExit(bool(failures))
 

@@ -4,7 +4,7 @@ import re
 from urllib.error import URLError
 
 from .benchmark import benchmark
-from .gateway import URLS, chat, require_success, show
+from .gateway import LOCAL_CHAT, URLS, chat, require_success, show
 from .readiness import ready
 
 
@@ -14,7 +14,7 @@ def run_compare(args):
     steps = [
         ("Send a chat request", "Each gateway accepts an OpenAI-style request.", run_chat),
     ]
-    if args.model != "instruct":
+    if args.model not in LOCAL_CHAT:
         steps.append(
             ("Translate a request", "Send Anthropic's message format to the same model. No Anthropic key needed.", run_translate))
     for number, (title, explanation, action) in enumerate(steps, 1):

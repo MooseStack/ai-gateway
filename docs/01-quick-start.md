@@ -22,12 +22,12 @@ transcription on each gateway. To use your own recording, add `--wav speech.wav`
 
 ### Local inference endpoints
 
-Configure the three local images and their native model IDs in [.env.example](https://github.com/MooseStack/ai-gateway/blob/main/.env.example)
+Configure the four local images and their native model IDs in [.env.example](https://github.com/MooseStack/ai-gateway/blob/main/.env.example)
 by copying the settings into your `.env`. Existing setups use the example defaults
 for missing settings. After changing a deployment, run `bash podman-down.sh`
 (without `--purge`) and `bash podman-up.sh` to recreate its containers.
 
-The main script starts all three CPU models and gateways. To start only the
+The main script starts all four CPU models and three gateways. To start only the
 models, run `bash scripts/models-up.sh`. The smoke client calls each gateway's
 native API and checks the chat answer, embedding vector, and audio transcript.
 
@@ -36,15 +36,26 @@ For example, send a native chat request to Praxis:
 ```bash
 curl -sS http://127.0.0.1:8080/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"instruct","messages":[{"role":"user","content":"Say hello."}]}'
+  -d '{"model":"qwen3-0.6b","messages":[{"role":"user","content":"Say hello."}]}'
 ```
 
 Use `POST /v1/embeddings` with JSON fields `model` and `input`, or
 `POST /v1/audio/transcriptions` with multipart fields `model` and `file`.
-LiteLLM uses the aliases `instruct`, `embedding`, and `audio`; Bifrost uses
-`instruct/instruct`, `embedding/embedding`, and `audio/audio`. Praxis uses the
-same chat and embedding aliases as LiteLLM. For transcription it uses the
-configured `LOCAL_AUDIO_MODEL` on the same port as chat and embeddings.
+LiteLLM and Praxis accept the model IDs below. Bifrost also needs a provider prefix.
+
+| Operation | LiteLLM / Praxis | Bifrost |
+| --- | --- | --- |
+| Chat | `qwen3-0.6b` | `chat_1/qwen3-0.6b` |
+| Chat | `qwen3.5-2b` | `chat_2/qwen3.5-2b` |
+| Embeddings | `qwen3-embedding-0.6b` | `embedding/qwen3-embedding-0.6b` |
+| Transcription | `nemotron-3.5-asr-streaming-0.6b` | `asr/nemotron-3.5-asr-streaming-0.6b` |
+
+In [.env.example](../.env.example), each deployment has an `_IMAGE` and a `_MODEL_ID`.
+The prefixes are `LOCAL_CHAT_1` (default), `LOCAL_CHAT_2`, `LOCAL_EMBEDDING`, and
+`LOCAL_ASR`. To swap models, change the values, not the keys.
+The bundled llama.cpp chat server can use up to 128 tokens for reasoning. The smoke test allows 256 tokens total so there is room for the final answer.
+
+Older role-based keys still work when the new key is unset.
 
 LiteLLM and Bifrost use a small upstream bridge
 for OBeaver chat because the model reports unknown usage as negative counts;
@@ -56,7 +67,7 @@ the bridge omits that optional field rather than inventing counts.
 python3 -m demo
 ```
 
-Each gateway sends the prompt to the local `instruct` model. No provider key is needed.
+Each gateway sends the prompt to the local `qwen3-0.6b` model. No provider key is needed.
 
 ## 3. Try OpenAI (optional)
 

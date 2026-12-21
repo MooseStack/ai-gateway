@@ -2,10 +2,32 @@
 import json
 import os
 import time
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-URLS = {"litellm": "http://127.0.0.1:4000", "praxis": "http://127.0.0.1:8080",
+from .settings import CHAT_PROVIDERS, local_settings, read_env
+
+
+def load_local_settings():
+    root = Path(__file__).resolve().parent.parent
+    env = root / ".env"
+    return local_settings(root, read_env(env) if env.exists() else {})
+
+
+
+LOCAL_SETTINGS = load_local_settings()
+LOCAL_CHAT = {LOCAL_SETTINGS[key]: provider for provider, key in CHAT_PROVIDERS.items()}
+DEFAULT_CHAT = next(iter(LOCAL_CHAT))
+
+
+def bifrost_model(model):
+    if model in LOCAL_CHAT:
+        return f"{LOCAL_CHAT[model]}/{model}"
+    return f"{model}/{model}" if "/" not in model else model
+
+
+URLS = {"litellm": "http://127.0.0.1:4000", "praxis": "http://127.0.0.1:" + os.getenv("PRAXIS_PORT", "8080"),
         "bifrost": "http://127.0.0.1:8081"}
 
 
@@ -36,7 +58,7 @@ def complete(base, model, messages, max_tokens=256, protocol="openai"):
                "messages": messages}
     if base == URLS["bifrost"]:
         # Bifrost routes provider/alias; each deployment has its own credentials.
-        payload["model"] = f"{model}/{model}" if "/" not in model else model
+        payload["model"] = bifrost_model(model)
         if protocol == "anthropic":
             path = "/anthropic/v1/messages"
         if model == "failover":

@@ -24,12 +24,13 @@ Unconfigured features do not imply a lack of product support.
 
 | Mode | Keys | Use for |
 | --- | --- | --- |
-| `--model instruct` | None | Local chat |
+| `--model qwen3-0.6b` | None | Local chat |
+| `--model qwen3.5-2b` | None | Local chat |
 | `--model openai` | `OPENAI_API_KEY` | Live answers and prompt benchmarks |
 | `providers --models …` | Selected provider keys | Compare configured providers or deployments |
 
 The default `python3 -m demo` compares local chat across all gateways.
-Other commands default to LiteLLM. Chat uses `instruct`; translation and benchmarks use `openai`. Specify
+Other commands default to LiteLLM. Chat uses `qwen3-0.6b`; translation and benchmarks use `openai`. Specify
 `--gateway` and `--model` to change them.
 
 See [quick start](01-quick-start.md) for setup and the feature links above for demos.

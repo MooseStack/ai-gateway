@@ -1,23 +1,30 @@
 # One client API; the alias selects the provider and LiteLLM adapts its wire format.
 model_list:
-  - model_name: embedding
+  - model_name: "${LOCAL_EMBEDDING_MODEL_ID}"
     litellm_params:
-      model: "${LOCAL_EMBEDDING_MODEL}"
+      model: "${LOCAL_EMBEDDING_MODEL_ID}"
       api_base: http://gateway-model-embedding:8080/v1
       api_key: demo-unused
     model_info:
       mode: embedding
-  - model_name: instruct
+  - model_name: "${LOCAL_CHAT_1_MODEL_ID}"
     litellm_params:
-      model: "${LOCAL_INSTRUCT_MODEL}"
-      api_base: http://gateway-instruct-api:8080/v1
+      model: "${LOCAL_CHAT_1_MODEL_ID}"
+      api_base: http://gateway-chat-1-api:8080/v1
       api_key: demo-unused
     model_info:
       mode: chat
-  - model_name: audio
+  - model_name: "${LOCAL_CHAT_2_MODEL_ID}"
     litellm_params:
-      model: "${LOCAL_AUDIO_MODEL}"
-      api_base: http://gateway-model-audio:8080/v1
+      model: "${LOCAL_CHAT_2_MODEL_ID}"
+      api_base: http://gateway-model-chat-2:8080/v1
+      api_key: demo-unused
+    model_info:
+      mode: chat
+  - model_name: "${LOCAL_ASR_MODEL_ID}"
+    litellm_params:
+      model: "${LOCAL_ASR_MODEL_ID}"
+      api_base: http://gateway-model-asr:8080/v1
       api_key: demo-unused
     model_info:
       mode: audio_transcription

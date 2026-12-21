@@ -1,23 +1,30 @@
 # One client API; the alias selects the provider and LiteLLM adapts its wire format.
 model_list:
-  - model_name: embedding
+  - model_name: "qwen3-embedding-0.6b"
     litellm_params:
       model: "openai/qwen3-embedding-0.6b"
       api_base: http://gateway-model-embedding:8080/v1
       api_key: demo-unused
     model_info:
       mode: embedding
-  - model_name: instruct
+  - model_name: "qwen3-0.6b"
     litellm_params:
       model: "openai/qwen3-0.6b"
-      api_base: http://gateway-instruct-api:8080/v1
+      api_base: http://gateway-chat-1-api:8080/v1
       api_key: demo-unused
     model_info:
       mode: chat
-  - model_name: audio
+  - model_name: "qwen3.5-2b"
+    litellm_params:
+      model: "openai/qwen3.5-2b"
+      api_base: http://gateway-model-chat-2:8080/v1
+      api_key: demo-unused
+    model_info:
+      mode: chat
+  - model_name: "nemotron-3.5-asr-streaming-0.6b"
     litellm_params:
       model: "openai/nemotron-3.5-asr-streaming-0.6b"
-      api_base: http://gateway-model-audio:8080/v1
+      api_base: http://gateway-model-asr:8080/v1
       api_key: demo-unused
     model_info:
       mode: audio_transcription

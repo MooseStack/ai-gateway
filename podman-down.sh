@@ -41,6 +41,9 @@ for gateway in "${gateways[@]}"; do
     run_step "Removing legacy adapter" podman rm -f "gateway-keyed-$gateway"
   fi
   run_step "Stopping $gateway" remove_container "gateway-$gateway"
+  if [[ "$gateway" == praxis ]]; then
+    run_step "Stopping alternate Praxis" remove_container gateway-praxis-alt
+  fi
   if [[ "$gateway" == litellm ]]; then
     run_step 'Stopping LiteLLM database' remove_container gateway-litellm-db
   fi
@@ -52,15 +55,21 @@ for gateway in "${gateways[@]}"; do
   fi
 done
 # Keep shared resources while any gateway remains.
-for gateway in litellm praxis bifrost; do
+for gateway in litellm praxis praxis-alt bifrost; do
   if podman container exists "gateway-$gateway"; then
     printf '\nSelected gateways stopped. Shared resources kept for running gateways.\n'
     exit 0
   fi
 done
-run_step "Stopping instruct compatibility service" remove_container gateway-instruct-api
-for model in embedding instruct audio; do
+run_step "Stopping chat-1 compatibility service" remove_container gateway-chat-1-api
+for model in embedding chat-1 chat-2 asr; do
   run_step "Stopping $model" remove_container "gateway-model-$model"
+done
+# Remove containers from installations predating numbered chat slots.
+for legacy in gateway-instruct-api gateway-model-instruct gateway-model-large gateway-model-audio; do
+  if podman container exists "$legacy"; then
+    run_step "Removing legacy $legacy" remove_container "$legacy"
+  fi
 done
 if podman container exists gateway-demo-backend; then
   run_step 'Removing legacy demo backend' remove_container gateway-demo-backend

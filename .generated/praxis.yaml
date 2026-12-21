@@ -35,13 +35,17 @@ filter_chains:
           - unless:
               path: /v1/audio/transcriptions
         models:
-          - model: embedding
+          - model: "qwen3-embedding-0.6b"
             upstream: embedding
             target_model: "qwen3-embedding-0.6b"
             paths: [/v1/embeddings]
-          - model: instruct
-            upstream: instruct
+          - model: "qwen3-0.6b"
+            upstream: chat_1
             target_model: "qwen3-0.6b"
+            paths: [/v1/chat/completions]
+          - model: "qwen3.5-2b"
+            upstream: chat_2
+            target_model: "qwen3.5-2b"
             paths: [/v1/chat/completions]
 
           - model: openai
@@ -78,12 +82,12 @@ filter_chains:
         branch_chains:
           - name: transcription
             chains:
-              - name: audio-route
+              - name: asr-route
                 filters:
                   - filter: router
                     routes:
                       - path_prefix: /v1/audio/transcriptions
-                        cluster: audio
+                        cluster: asr
       - filter: credential_injection
         clusters:
 
@@ -106,12 +110,14 @@ filter_chains:
         provider: openai
       - filter: load_balancer
         clusters:
-          - name: audio
-            endpoints: ["gateway-model-audio:8080"]
+          - name: asr
+            endpoints: ["gateway-model-asr:8080"]
           - name: embedding
             endpoints: ["gateway-model-embedding:8080"]
-          - name: instruct
-            endpoints: ["gateway-model-instruct:8080"]
+          - name: chat_1
+            endpoints: ["gateway-model-chat-1:8080"]
+          - name: chat_2
+            endpoints: ["gateway-model-chat-2:8080"]
 
           - name: openai
             endpoints: ["api.openai.com:443"]

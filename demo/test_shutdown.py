@@ -13,8 +13,9 @@ ROOT = Path(__file__).resolve().parent.parent
 VOLUMES = ["gateway-litellm-db-data", "gateway-bifrost-data"]
 CONTAINERS = [
     "gateway-litellm", "gateway-litellm-db", "gateway-praxis",
-    "gateway-bifrost", "gateway-demo-backend", "gateway-instruct-api",
-    "gateway-model-audio", "gateway-model-instruct", "gateway-model-embedding",
+    "gateway-bifrost", "gateway-demo-backend", "gateway-chat-1-api",
+    "gateway-model-chat-2", "gateway-model-asr", "gateway-model-chat-1", "gateway-model-embedding",
+    "gateway-instruct-api", "gateway-model-instruct", "gateway-model-large", "gateway-model-audio",
     "gateway-keyed-litellm", "gateway-keyed-praxis", "gateway-keyed-bifrost",
 ]
 

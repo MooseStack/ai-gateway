@@ -1,7 +1,7 @@
 """Render Praxis routes, credentials, path rewrites, and clusters."""
 import json
 
-from ..settings import DEFAULT_MODELS, PROVIDERS, numbered_models
+from ..settings import LOCAL_PROVIDERS, DEFAULT_MODELS, PROVIDERS, numbered_models
 
 
 def render(root, values):
@@ -37,8 +37,7 @@ def render(root, values):
                 x-demo-model: {alias}""")
 
     template = (root / "gateways/praxis-ai/config.yaml").read_text()
-    for role in ("INSTRUCT", "EMBEDDING"):
-        key = f"LOCAL_{role}_MODEL"
+    for key in LOCAL_PROVIDERS.values():
         template = template.replace('"${' + key + '}"', json.dumps(values[key]))
     for provider in ("OPENAI", "GEMINI"):
         model = (values.get(f"{provider}_MODEL") or DEFAULT_MODELS[provider]).removeprefix(PROVIDERS[provider][1])

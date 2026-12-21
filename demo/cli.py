@@ -5,7 +5,7 @@ import sys
 from urllib.error import URLError
 
 from .commands import COMMANDS
-from .gateway import URLS
+from .gateway import DEFAULT_CHAT, LOCAL_CHAT, URLS
 
 
 def parse_args():
@@ -15,7 +15,7 @@ def parse_args():
     parser.add_argument("command", choices=COMMANDS, nargs="?", default="compare")
     parser.add_argument("--gateway", choices=URLS,
                         help="Gateway to use (compare: all; other commands: litellm)")
-    parser.add_argument("--model", help="Model alias (compare/chat: instruct; other commands: openai)")
+    parser.add_argument("--model", help=f"Model ID or alias (compare/chat: {DEFAULT_CHAT}; other commands: openai)")
     parser.add_argument("--models", nargs="+",
                         default=["openai"], help="Provider aliases to compare (default: openai; optional: anthropic, google)")
     parser.add_argument("--prompt", default="Explain an AI gateway in one sentence.")
@@ -26,9 +26,9 @@ def parse_args():
     if args.command != "compare" and args.gateway is None:
         args.gateway = "litellm"
     if args.model is None:
-        args.model = "instruct" if args.command in ("compare", "chat") else "openai"
-    if args.command == "compare" and not re.fullmatch(r"instruct|openai(?:_\d+)?", args.model):
-        parser.error("compare uses instruct or an openai alias so translation needs no Anthropic key; "
+        args.model = DEFAULT_CHAT if args.command in ("compare", "chat") else "openai"
+    if args.command == "compare" and args.model not in LOCAL_CHAT and not re.fullmatch(r"openai(?:_\d+)?", args.model):
+        parser.error(f"compare uses {', '.join(LOCAL_CHAT)} or an openai alias so translation needs no Anthropic key; "
                      "use providers --models for optional providers")
     if args.output is None:
         args.output = f"results/{args.gateway}-benchmark.jsonl"

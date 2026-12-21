@@ -10,7 +10,8 @@ Output includes the answer, latency, model ID, and token usage.
 | Behavior | LiteLLM | Praxis AI | Bifrost |
 | --- | --- | --- | --- |
 | Live model selection | `openai` alias | `openai` route | `openai/openai` provider + alias |
-| Local model | `instruct` | `instruct` | `instruct/instruct` |
+| Local model | `qwen3-0.6b` | `qwen3-0.6b` | `chat_1/qwen3-0.6b` |
+| Local model | `qwen3.5-2b` | `qwen3.5-2b` | `chat_2/qwen3.5-2b` |
 
 The Python client supplies Bifrost's provider prefix.
 
@@ -18,7 +19,7 @@ The Python client supplies Bifrost's provider prefix.
 
 ```bash
 for gateway in litellm praxis bifrost; do
-  python3 -m demo chat --gateway "$gateway" --model instruct
+  python3 -m demo chat --gateway "$gateway" --model qwen3-0.6b
 done
 ```
 

@@ -17,7 +17,7 @@ class Handler(BaseHTTPRequestHandler):
         self.forward(self.rfile.read(int(self.headers["Content-Length"])))
 
     def forward(self, data):
-        req = Request("http://gateway-model-instruct:8080" + self.path, data=data,
+        req = Request("http://gateway-model-chat-1:8080" + self.path, data=data,
                       headers={"Content-Type": "application/json"})
         try:
             response = urlopen(req, timeout=180)
