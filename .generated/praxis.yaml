@@ -46,7 +46,7 @@ filter_chains:
           - model: "qwen3.5-2b"
             upstream: chat_2
             target_model: "qwen3.5-2b"
-            paths: [/v1/chat/completions]
+            paths: [/v1/chat/completions, /v1/messages]
 
           - model: openai
             upstream: openai

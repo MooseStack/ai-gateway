@@ -46,7 +46,7 @@ filter_chains:
           - model: "${LOCAL_CHAT_2_MODEL_ID}"
             upstream: chat_2
             target_model: "${LOCAL_CHAT_2_MODEL_ID}"
-            paths: [/v1/chat/completions]
+            paths: [/v1/chat/completions, /v1/messages]
           # GENERATED_MODELS
           - model: openai
             upstream: openai

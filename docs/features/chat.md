@@ -37,7 +37,10 @@ reports unknown counts as `-1`, which Praxis passes through. A bridge removes
 those counts for LiteLLM and Bifrost. Zeros from LiteLLM and `null` from
 Bifrost mean usage is unavailable, not that the request used no tokens.
 
-## Use OpenAI
+For Anthropic Messages instead of Chat Completions, see
+[request translation without keys](translation.md#compare-without-keys).
+
+## Use OpenAI (optional)
 
 Set `OPENAI_API_KEY`, [reload](../03-operations.md), then use `--model openai`
 in the loop above. Add `--prompt "Your question"` to change the input.

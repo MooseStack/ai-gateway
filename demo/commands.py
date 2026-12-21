@@ -44,6 +44,8 @@ def run_translate(args):
     body = require_success(result)
     if body.get("type") != "message" or "content" not in body:
         raise ValueError("Expected an Anthropic Messages response")
+    blocks = ", ".join(block.get("type", "?") for block in body["content"])
+    print(f"Anthropic Messages response: type=message | content blocks={blocks}")
 
 
 def run_providers(args):

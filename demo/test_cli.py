@@ -2,6 +2,7 @@
 import argparse
 import contextlib
 import io
+import json
 import unittest
 from unittest.mock import patch
 from urllib.error import URLError
@@ -10,6 +11,19 @@ from demo import cli, commands
 
 
 class ComparisonTests(unittest.TestCase):
+    def test_translation_logs_routed_request_and_response_format(self):
+        body = {"type": "message", "content": [{"type": "text", "text": "ok"}]}
+        argv = ["demo", "translate", "--gateway", "bifrost", "--model", "qwen3.5-2b", "--prompt", "hello"]
+        with patch("sys.argv", argv), contextlib.redirect_stdout(io.StringIO()) as output, \
+                patch("demo.gateway.request", return_value=(200, body, {}, 0.1)) as request:
+            cli.run()
+        log = output.getvalue()
+        base, path, payload = request.call_args.args
+        self.assertIn(f"POST {base}{path}", log)
+        self.assertIn(json.dumps(payload, indent=2), log)
+        self.assertIn("type=message | content blocks=text", log)
+        self.assertNotIn("Authorization", log)
+
     def test_standalone_chat_labels_each_gateway(self):
         result = 200, {"choices": [{"message": {"content": "ok"}}]}, {}, 0.1
         for gateway in cli.URLS:

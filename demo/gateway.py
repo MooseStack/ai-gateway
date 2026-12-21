@@ -64,6 +64,9 @@ def complete(base, model, messages, max_tokens=256, protocol="openai"):
         if model == "failover":
             payload["model"] = "unavailable/demo-unavailable"
             payload["fallbacks"] = ["openai/openai"]
+    if protocol == "anthropic":
+        print(f"Anthropic Messages request: POST {base}{path}")
+        print(json.dumps(payload, indent=2, ensure_ascii=False), flush=True)
     return request(base, path, payload)
 
 
