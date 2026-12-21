@@ -6,6 +6,7 @@ permalink: /quick-start.html
 # 1. Quick start
 
 Requires **Podman** and **Python 3.10+**. No Python packages to install.
+Starting Praxis also requires `curl`, `tar`, and `sha256sum` for a one-time [native filter build](features/limits.md#praxis-build), which can take several minutes.
 
 ## 1. Start
 

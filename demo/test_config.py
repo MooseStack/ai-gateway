@@ -89,6 +89,24 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Set OPENAI_MODEL_2 or OPENAI_MODEL"):
             render_configs(ROOT, {"OPENAI_API_KEY_2": "secret"})
 
+    def test_native_limits_are_scoped_to_the_demo_alias(self):
+        configs = render_configs(ROOT, {"LOCAL_CHAT_2_MODEL_ID": "custom-chat"})
+        bifrost = json.loads(configs["bifrost.json"])
+        self.assertIn({"name": "governance", "enabled": True}, bifrost["plugins"])
+        governance = bifrost["governance"]
+        limit, = governance["rate_limits"]
+        self.assertEqual((limit["token_max_limit"], limit["token_reset_duration"]), (100, "1m"))
+        self.assertEqual(governance["providers"], [{"name": "limited", "rate_limit_id": limit["id"]}])
+        provider = bifrost["providers"]["limited"]
+        self.assertEqual(provider["keys"][0]["aliases"], {"limited": "custom-chat"})
+        self.assertEqual(provider["network_config"], bifrost["providers"]["chat_2"]["network_config"])
+        praxis = configs["praxis.yaml"]
+        rule = praxis.split("filter: token_rate_limit")[1].split("- filter:")[0]
+        self.assertIn("x-demo-model: limited", rule)
+        self.assertIn("strategy: input_plus_max_tokens", rule)
+        self.assertIn("capacity: 100", rule)
+        self.assertIn("window: 1m", rule)
+
     def test_local_model_names_are_used_by_each_gateway(self):
         configs = render_configs(ROOT, {key: f"custom-{role}" for role, key in LOCAL_PROVIDERS.items()})
         providers = json.loads(configs["bifrost.json"])["providers"]

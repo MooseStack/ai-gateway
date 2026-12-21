@@ -97,7 +97,7 @@ These shared credentials are for local use only.
 | Startup timeout | `podman logs gateway-bifrost` (or `gateway-litellm`, `gateway-praxis`) |
 | First start is slow | Images download; Bifrost may refresh its model catalog |
 | No visible Praxis retry | The working endpoint may be selected first; inspect logs |
-| Limits command refuses a gateway | Only LiteLLM has this demo configured |
+| Bifrost limits returns 200 twice | Check that governance is enabled and chat-2 reports total token usage |
 
 Shutdown preserves the tracked configuration files in `.generated/`. Stopping the
 last gateway removes the local model containers and the network. The next startup

@@ -20,6 +20,19 @@
     "enforce_auth_on_inference": false
   },
   "governance": {
+    "rate_limits": [
+      {
+        "id": "limited-tpm",
+        "token_max_limit": 100,
+        "token_reset_duration": "1m"
+      }
+    ],
+    "providers": [
+      {
+        "name": "limited",
+        "rate_limit_id": "limited-tpm"
+      }
+    ],
     "auth_config": {
       "admin_username": "demo",
       "admin_password": "demo",
@@ -29,7 +42,7 @@
   "plugins": [
     {
       "name": "governance",
-      "enabled": false
+      "enabled": true
     }
   ],
   "providers": {
@@ -109,6 +122,29 @@
       },
       "network_config": {
         "base_url": "http://gateway-model-asr:8080",
+        "allow_private_network": true,
+        "max_retries": 0
+      }
+    },
+    "limited": {
+      "keys": [
+        {
+          "name": "limited",
+          "value": "demo-unused",
+          "models": [
+            "limited"
+          ],
+          "aliases": {
+            "limited": "qwen3.5-2b"
+          },
+          "weight": 1
+        }
+      ],
+      "custom_provider_config": {
+        "base_provider_type": "openai"
+      },
+      "network_config": {
+        "base_url": "http://gateway-model-chat-2:8080",
         "allow_private_network": true,
         "max_retries": 0
       }

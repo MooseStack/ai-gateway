@@ -17,7 +17,7 @@ Unconfigured features do not imply a lack of product support.
 | [Provider routing](features/providers.md) | OpenAI, Anthropic, Gemini | OpenAI, Gemini-compatible API | OpenAI, Anthropic, Gemini-compatible API |
 | [Multiple keys/models](features/deployments.md) | Model aliases | Routes and clusters | Provider aliases |
 | [Failover](features/failover.md) | Configured model fallback | Same-cluster endpoint retry | Request-level model fallback |
-| [Input-token limit](features/limits.md) | 100 tokens/minute on `limited` | Not configured | Not configured |
+| [Token limits](features/limits.md) | 100 input tokens/min | 100 tokens/min, estimated at admission | 100 tokens/min, charged after generation |
 | [Prompt benchmarks](features/benchmarks.md) | Shared Python harness | Shared Python harness | Shared Python harness |
 
 ## Choose a mode

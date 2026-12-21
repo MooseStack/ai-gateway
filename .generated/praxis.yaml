@@ -56,6 +56,10 @@ filter_chains:
             upstream: google
             target_model: "gemini-2.5-flash"
             paths: [/v1/chat/completions, /v1/messages]
+          - model: limited
+            upstream: chat_2
+            target_model: "qwen3.5-2b"
+            paths: [/v1/chat/completions]
           - model: local-failover
             upstream: local-failover
             target_model: "qwen3.5-2b"
@@ -75,6 +79,21 @@ filter_chains:
           - when:
               headers:
                 x-demo-model: google
+      - filter: token_rate_limit
+        conditions:
+          - when:
+              headers:
+                x-demo-model: limited
+        backend: {kind: memory}
+        key: global
+        rules:
+          - name: limited
+            algorithm: sliding_window
+            window: 1m
+            capacity: 100
+            estimation:
+              strategy: input_plus_max_tokens
+              fallback_estimate: 100
       - filter: headers
         request_remove: [authorization, x-api-key, anthropic-version, x-demo-model]
       # Forward multipart uploads by path; keep JSON model routing for other calls.

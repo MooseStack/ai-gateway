@@ -1,6 +1,7 @@
 """Feature demos and command dispatch."""
 import argparse
 import re
+import time
 from urllib.error import URLError
 
 from .benchmark import benchmark
@@ -59,18 +60,24 @@ def run_providers(args):
 
 
 def run_limits(args):
-    if args.gateway == "bifrost":
-        raise ValueError("The Bifrost config does not implement the limits demo; "
-                         "use --gateway litellm for the configured 100-input-token/minute limit.")
-    if args.gateway == "praxis":
-        raise ValueError("Praxis 0.14.0's standard image does not include token_rate_limit. "
-                         "This comparison config does not implement the limits demo for Praxis.")
-    print("A prompt larger than the limited alias's 100-input-token/minute budget")
+    print("Testing the limited alias: 100 tokens per minute")
     result = chat(URLS[args.gateway], "limited", "hello " * 300, max_tokens=16)
+    reason = "oversized prompt rejected before generation"
+    if args.gateway == "bifrost":
+        reason = "provider token budget already exhausted"
+        if result[0] == 200:
+            # Governance records actual usage asynchronously after inference.
+            total = (result[1].get("usage") or {}).get("total_tokens")
+            if not isinstance(total, int) or total < 100:
+                raise ValueError(f"Expected at least 100 reported tokens, got {total}")
+            print(f"HTTP 200 | Bifrost charged {total} tokens; checking the next request")
+            time.sleep(0.5)
+            result = chat(URLS[args.gateway], "limited", "hello", max_tokens=1)
+            reason = "follow-up rejected after provider usage was recorded"
     if result[0] != 429:
         show(result)
-        raise ValueError(f"Expected local ITPM rejection (HTTP 429), got HTTP {result[0]}")
-    print(f"PASS: HTTP 429 | {result[3]:.2f}s | oversized prompt rejected as expected")
+        raise ValueError(f"Expected token limit rejection (HTTP 429), got HTTP {result[0]}")
+    print(f"PASS: HTTP 429 | {result[3]:.2f}s | {reason}")
 
 
 def run_failover(args):

@@ -125,12 +125,28 @@ class ComparisonTests(unittest.TestCase):
             commands.run_providers(args)
         chat.assert_not_called()
 
-    def test_unavailable_limiter_fails_before_any_provider_call(self):
-        with patch.object(commands, "chat") as chat, self.assertRaisesRegex(ValueError, "does not include"):
-            commands.run_limits(argparse.Namespace(gateway="praxis"))
-        chat.assert_not_called()
+    @patch("demo.commands.time.sleep")
+    def test_limits_require_429_on_each_gateway(self, sleep):
+        for gateway in cli.URLS:
+            for status in (200, 429, 502):
+                with self.subTest(gateway=gateway, status=status), contextlib.redirect_stdout(io.StringIO()), \
+                        patch("demo.gateway.request", return_value=(status, {}, {}, 0.1)) as request:
+                    args = argparse.Namespace(gateway=gateway)
+                    if status == 429:
+                        commands.run_limits(args)
+                    else:
+                        with self.assertRaisesRegex(ValueError, "Expected"):
+                            commands.run_limits(args)
+                    base, _, payload = request.call_args.args
+                    self.assertEqual(base, cli.URLS[gateway])
+                    self.assertEqual(payload["model"], "limited/limited" if gateway == "bifrost" else "limited")
 
-    def test_bifrost_limiter_fails_before_any_provider_call(self):
-        with patch.object(commands, "chat") as chat, self.assertRaisesRegex(ValueError, "does not implement"):
+    @patch("demo.commands.time.sleep")
+    def test_bifrost_charges_usage_before_rejecting_follow_up(self, sleep):
+        first = (200, {"usage": {"total_tokens": 326}}, {}, 0.1)
+        with patch.object(commands, "chat", side_effect=[first, (429, {}, {}, 0.1)]) as chat, \
+                contextlib.redirect_stdout(io.StringIO()) as output:
             commands.run_limits(argparse.Namespace(gateway="bifrost"))
-        chat.assert_not_called()
+        self.assertEqual(chat.call_count, 2)
+        self.assertEqual(chat.call_args.args[2], "hello")
+        self.assertIn("follow-up rejected", output.getvalue())

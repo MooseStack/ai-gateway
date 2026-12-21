@@ -13,13 +13,17 @@
   },
   "client": {"enable_logging": true, "enforce_auth_on_inference": false},
   "governance": {
+    "rate_limits": [
+      {"id": "limited-tpm", "token_max_limit": 100, "token_reset_duration": "1m"}
+    ],
+    "providers": [{"name": "limited", "rate_limit_id": "limited-tpm"}],
     "auth_config": {
       "admin_username": "demo",
       "admin_password": "demo",
       "is_enabled": true
     }
   },
-  "plugins": [{"name": "governance", "enabled": false}],
+  "plugins": [{"name": "governance", "enabled": true}],
   "providers": {
     "embedding": {
       "keys": [
@@ -97,6 +101,16 @@
       },
       "network_config": {
         "base_url": "http://gateway-model-asr:8080",
+        "allow_private_network": true,
+        "max_retries": 0
+      }
+    },
+    "limited": {
+      "keys": [{"name": "limited", "value": "demo-unused", "models": ["limited"],
+                "aliases": {"limited": "${LOCAL_CHAT_2_MODEL_ID}"}, "weight": 1}],
+      "custom_provider_config": {"base_provider_type": "openai"},
+      "network_config": {
+        "base_url": "http://gateway-model-chat-2:8080",
         "allow_private_network": true,
         "max_retries": 0
       }

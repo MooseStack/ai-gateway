@@ -8,6 +8,7 @@ def render(root, values):
     config = json.loads((root / "gateways/bifrost/config.json").read_text())
     for provider, key in LOCAL_PROVIDERS.items():
         config["providers"][provider]["keys"][0]["models"] = [values[key]]
+    config["providers"]["limited"]["keys"][0]["aliases"]["limited"] = values["LOCAL_CHAT_2_MODEL_ID"]
     deployments = [(alias, f"{provider}_MODEL", f"{provider}_API_KEY", prefix, host)
                    for provider, (alias, prefix, host) in PROVIDERS.items()]
     deployments.extend(numbered_models(values))

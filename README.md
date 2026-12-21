@@ -7,6 +7,7 @@ Showcasing the features of different AI Gateways that proxy to different types o
 ## Prerequisites:
 - `podman` /  you can use `docker` (find/replace `podman` with `docker` in scripts)
 - `python`
+- `curl`, `tar`, and `sha256sum` for the one-time [native filter build](docs/features/limits.md#praxis-build). (Used by Praxis to enable the rate limit feature)
 
 
 ## Ports and endpoints
