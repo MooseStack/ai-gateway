@@ -12,6 +12,11 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class ConfigTests(unittest.TestCase):
+    def test_local_fallback_uses_the_configured_alias_not_the_provider_prefix(self):
+        configs = render_configs(ROOT, {"LOCAL_CHAT_2_MODEL_ID": "local-custom"})
+        self.assertIn('local-failover: ["local-custom"]', configs["litellm.yaml"])
+        self.assertIn('upstream: local-failover\n            target_model: "local-custom"', configs["praxis.yaml"])
+
     def test_praxis_base_models_are_rendered_without_shell_interpolation(self):
         values = {"OPENAI_MODEL": 'openai/model: "quoted"', "GEMINI_MODEL": "gemini/custom"}
         rendered = render_configs(ROOT, values)["praxis.yaml"]

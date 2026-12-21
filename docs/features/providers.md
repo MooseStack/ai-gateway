@@ -4,7 +4,23 @@ title: Provider routing
 
 # Provider routing
 
-Use one OpenAI-style client with different providers. Set the selected keys in
+Use one OpenAI-style client with different providers.
+
+## Compare local deployments without keys
+
+```bash
+for gateway in litellm praxis bifrost; do
+  python3 -m demo providers --gateway "$gateway" --models qwen3-0.6b qwen3.5-2b
+done
+```
+
+Each gateway heading groups two requests. Compare the outgoing `model` fields
+and the answers. This tests routing to two local servers, not cloud credentials
+or automatic key rotation. Only the second server reports reliable token counts.
+
+## Optional cloud providers
+
+Set the selected keys in
 `.env` and [reload](../03-operations.md). Live requests incur charges.
 
 | Provider / alias | LiteLLM | Praxis AI | Bifrost |

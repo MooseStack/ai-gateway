@@ -19,6 +19,7 @@ def load_local_settings():
 LOCAL_SETTINGS = load_local_settings()
 LOCAL_CHAT = {LOCAL_SETTINGS[key]: provider for provider, key in CHAT_PROVIDERS.items()}
 DEFAULT_CHAT = next(iter(LOCAL_CHAT))
+SECOND_CHAT = LOCAL_SETTINGS["LOCAL_CHAT_2_MODEL_ID"]
 
 
 def bifrost_model(model):
@@ -61,12 +62,20 @@ def complete(base, model, messages, max_tokens=256, protocol="openai"):
         payload["model"] = bifrost_model(model)
         if protocol == "anthropic":
             path = "/anthropic/v1/messages"
-        if model == "failover":
+        if model in ("failover", "local-failover"):
             payload["model"] = "unavailable/demo-unavailable"
-            payload["fallbacks"] = ["openai/openai"]
-    if protocol == "anthropic":
-        print(f"Anthropic Messages request: POST {base}{path}")
-        print(json.dumps(payload, indent=2, ensure_ascii=False), flush=True)
+            target = SECOND_CHAT if model == "local-failover" else "openai"
+            payload["fallbacks"] = [bifrost_model(target)]
+    label = "Anthropic Messages" if protocol == "anthropic" else "OpenAI Chat Completions"
+    print(f"{label} request: POST {base}{path}")
+    # Keep repeated benchmark and limit prompts readable without changing the request.
+    preview = []
+    for message in messages:
+        content = message["content"]
+        if len(content) > 300:
+            content = f"{content[:150]} … [{len(content) - 250} characters omitted] … {content[-100:]}"
+        preview.append({**message, "content": content})
+    print(json.dumps({**payload, "messages": preview}, indent=2, ensure_ascii=False), flush=True)
     return request(base, path, payload)
 
 

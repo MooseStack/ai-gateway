@@ -40,6 +40,8 @@ def parse_args():
 def run():
     args = parse_args()
     try:
+        if args.command != "compare":
+            print(f"\n--- {args.gateway} ---", flush=True)
         COMMANDS[args.command](args)
     except (ValueError, KeyError, URLError, TimeoutError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)

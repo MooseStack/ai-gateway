@@ -28,7 +28,7 @@ for gateway in litellm praxis bifrost; do
 done
 ```
 
-The log shows the client’s POST URL and JSON body, including your prompt, but
+Under each gateway heading, the log shows the client’s POST URL and JSON body, including your prompt, but
 not authentication headers. Bifrost’s model ID includes the provider prefix.
 After the answer and token usage, look for `type=message` and a `text` content
 block. These confirm the Anthropic response format. The gateway’s outgoing

@@ -5,18 +5,18 @@ title: Prompt benchmarks
 # Prompt benchmarks
 
 Compare an original prompt with a shorter version containing the same facts,
-using the shared Python harness through each gateway. Set `OPENAI_API_KEY` and
-[reload](../03-operations.md). OpenAI calls incur charges.
+using the shared Python harness through each gateway. No key is needed for Qwen.
 
 ## Compare prompts
 
 ```bash
 for gateway in litellm praxis bifrost; do
-  python3 -m demo benchmark --gateway "$gateway" --runs 3
+  python3 -m demo benchmark --gateway "$gateway" --model qwen3.5-2b --runs 1
 done
 ```
 
-The default model is `openai`; the client adds Bifrost's provider prefix.
+Each gateway heading groups the original and compact trials. The log shortens
+long prompts for display only. Use `--runs 3` for three pairs per gateway.
 Results go to `results/<gateway>-benchmark.jsonl`.
 
 The original repeats reference facts 16 times; the compact prompt includes them
@@ -32,7 +32,10 @@ Failed fact checks fail the command after saving answers for review.
 Use `--output results/my-run.jsonl` to preserve another experiment. These small,
 sequential runs do not establish gateway overhead, latency savings, or dollar savings.
 
-## Add a judge
+## Add an OpenAI judge (optional)
+
+Set `OPENAI_API_KEY` and [reload](../03-operations.md#reload-configuration).
+Without `--model`, both generation and judging below use OpenAI and incur charges.
 
 ```bash
 python3 -m demo benchmark --gateway bifrost --runs 3 --judge-model openai

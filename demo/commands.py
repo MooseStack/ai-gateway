@@ -4,7 +4,7 @@ import re
 from urllib.error import URLError
 
 from .benchmark import benchmark
-from .gateway import LOCAL_CHAT, URLS, chat, require_success, show
+from .gateway import LOCAL_CHAT, SECOND_CHAT, URLS, chat, require_success, show
 from .readiness import ready
 
 
@@ -20,6 +20,7 @@ def run_compare(args):
     for number, (title, explanation, action) in enumerate(steps, 1):
         print(f"\nStep {number}/{len(steps)}: {title}\n{explanation}")
         for gateway in gateways:
+            print(f"\n--- {gateway} ---", flush=True)
             try:
                 action(argparse.Namespace(**{**vars(args), "gateway": gateway}))
             except (URLError, TimeoutError, OSError) as error:
@@ -29,7 +30,6 @@ def run_compare(args):
 
 
 def run_chat(args):
-    print(f"\n--- {args.gateway} ---", flush=True)
     result = chat(URLS[args.gateway], args.model, args.prompt)
     show(result)
     body = require_success(result)
@@ -38,7 +38,6 @@ def run_chat(args):
 
 
 def run_translate(args):
-    print(f"\n--- {args.gateway} ---", flush=True)
     result = chat(URLS[args.gateway], args.model, args.prompt, protocol="anthropic")
     show(result)
     body = require_success(result)
@@ -68,13 +67,18 @@ def run_limits(args):
                          "This comparison config does not implement the limits demo for Praxis.")
     print("A prompt larger than the limited alias's 100-input-token/minute budget")
     result = chat(URLS[args.gateway], "limited", "hello " * 300, max_tokens=16)
-    show(result)
     if result[0] != 429:
+        show(result)
         raise ValueError(f"Expected local ITPM rejection (HTTP 429), got HTTP {result[0]}")
+    print(f"PASS: HTTP 429 | {result[3]:.2f}s | oversized prompt rejected as expected")
 
 
 def run_failover(args):
-    result = chat(URLS[args.gateway], "failover", args.prompt)
+    if args.model not in ("openai", SECOND_CHAT):
+        raise ValueError(f"Failover supports {SECOND_CHAT} or openai")
+    alias = "local-failover" if args.model == SECOND_CHAT else "failover"
+    print(f"Recovery target: {args.model}")
+    result = chat(URLS[args.gateway], alias, args.prompt)
     show(result)
     require_success(result)
 

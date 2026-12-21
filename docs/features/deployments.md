@@ -14,7 +14,19 @@ Select aliases explicitly; these examples do not exercise automatic key rotation
 or load balancing. See [provider routing](providers.md) for supported providers.
 The client adds Bifrost's provider prefix.
 
-## Add a deployment
+## Compare local deployments without keys
+
+```bash
+for gateway in litellm praxis bifrost; do
+  python3 -m demo providers --gateway "$gateway" --models qwen3-0.6b qwen3.5-2b
+done
+```
+
+Each gateway heading groups two requests. Compare the outgoing `model` fields
+and the answers. This tests routing to two local servers, not cloud credentials
+or automatic key rotation. Only the second server reports reliable token counts.
+
+## Add a cloud deployment (optional)
 
 Add to `.env`, then [reload](../03-operations.md):
 

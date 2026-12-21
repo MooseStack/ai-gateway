@@ -53,19 +53,24 @@ def collect_trials(args, base):
         if trial % 2:
             prompts.reverse()
         for variant, prompt in prompts:
+            print(f"\nTrial {trial + 1}/{args.runs} — {variant}", flush=True)
             row = run_variant(args, base, trial + 1, variant, prompt)
             rows.append(row)
-            print(json.dumps(row))
+            print(f"Answer ({row['seconds']}s): {row['answer']}")
+            print("usage:", json.dumps(row["usage"]))
+            print("All facts present:", row["facts_present"])
+            if "judge" in row:
+                print("Judge:", json.dumps(row["judge"]))
     return rows
 
 
 def input_reduction(rows):
-    totals = {
-        variant: sum(row["usage"]["prompt_tokens"] for row in rows if row["variant"] == variant)
-        for variant in ("original", "compact")
-    }
-    if totals["original"] <= 0:
-        raise ValueError("Provider did not report a positive input token count")
+    totals = {"original": 0, "compact": 0}
+    for row in rows:
+        tokens = (row["usage"] or {}).get("prompt_tokens")
+        if not isinstance(tokens, int) or tokens <= 0:
+            raise ValueError("Benchmark requires reported input token counts; use the second local chat model")
+        totals[row["variant"]] += tokens
     return 100 * (1 - totals["compact"] / totals["original"])
 
 

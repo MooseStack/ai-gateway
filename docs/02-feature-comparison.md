@@ -25,9 +25,13 @@ Unconfigured features do not imply a lack of product support.
 | Mode | Keys | Use for |
 | --- | --- | --- |
 | `--model qwen3-0.6b` | None | Local chat |
-| `--model qwen3.5-2b` | None | Local chat |
+| `--model qwen3.5-2b` | None | Chat, translation, failover and prompt benchmarks |
 | `--model openai` | `OPENAI_API_KEY` | Live answers and prompt benchmarks |
-| `providers --models …` | Selected provider keys | Compare configured providers or deployments |
+| `providers --models …` | None for local models; selected keys for cloud | Compare configured providers or deployments |
+
+Each gateway has a separate heading. Request logs include prompts but omit
+authentication headers. Long content is abbreviated only in the display.
+The logs show client requests, not the gateway’s internal network traffic.
 
 The default `python3 -m demo` compares local chat across all gateways.
 Other commands default to LiteLLM. Chat uses `qwen3-0.6b`; translation and benchmarks use `openai`. Specify

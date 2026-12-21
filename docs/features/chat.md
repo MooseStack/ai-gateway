@@ -24,6 +24,10 @@ counts under each gateway's heading:
 python3 -m demo --model qwen3.5-2b
 ```
 
+Each heading separates the outgoing POST URL and JSON body from the previous
+gateway’s result. The response includes HTTP status, latency, model, answer,
+and usage. Authentication headers are not printed.
+
 To run the chat command separately for each gateway:
 
 ```bash

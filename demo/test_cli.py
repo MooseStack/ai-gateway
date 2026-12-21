@@ -11,6 +11,30 @@ from demo import cli, commands
 
 
 class ComparisonTests(unittest.TestCase):
+    def test_local_failover_shows_each_gateway_and_routed_payload(self):
+        body = {"choices": [{"message": {"content": "ok"}}]}
+        for gateway in cli.URLS:
+            argv = ["demo", "failover", "--gateway", gateway, "--model", commands.SECOND_CHAT]
+            with self.subTest(gateway=gateway), patch("sys.argv", argv), \
+                    contextlib.redirect_stdout(io.StringIO()) as output, \
+                    patch("demo.gateway.request", return_value=(200, body, {}, 0.1)) as request:
+                cli.run()
+                payload = request.call_args.args[2]
+                if gateway == "bifrost":
+                    self.assertEqual(payload["fallbacks"], [f"chat_2/{commands.SECOND_CHAT}"])
+                else:
+                    self.assertEqual(payload["model"], "local-failover")
+                self.assertEqual(output.getvalue().count(f"--- {gateway} ---"), 1)
+                self.assertIn(json.dumps(payload, indent=2), output.getvalue())
+
+    def test_limit_preview_keeps_the_full_prompt_on_the_wire(self):
+        with patch("sys.argv", ["demo", "limits"]), contextlib.redirect_stdout(io.StringIO()) as output, \
+                patch("demo.gateway.request", return_value=(429, {}, {}, 0.1)) as request:
+            cli.run()
+        self.assertEqual(request.call_args.args[2]["messages"][0]["content"], "hello " * 300)
+        self.assertIn("characters omitted", output.getvalue())
+        self.assertIn("PASS: HTTP 429", output.getvalue())
+
     def test_translation_logs_routed_request_and_response_format(self):
         body = {"type": "message", "content": [{"type": "text", "text": "ok"}]}
         argv = ["demo", "translate", "--gateway", "bifrost", "--model", "qwen3.5-2b", "--prompt", "hello"]

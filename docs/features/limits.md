@@ -14,12 +14,14 @@ Reject a prompt larger than LiteLLM's configured input-token budget.
 
 ## Run
 
-Set `OPENAI_API_KEY` and [reload LiteLLM](../03-operations.md), then run:
+No provider key is needed. LiteLLM checks the budget before forwarding the
+request. Run this example only on LiteLLM:
 
 ```bash
 python3 -m demo limits --gateway litellm
 ```
 
 The client sends 300 repetitions of “hello” against the 100-token budget and
-requires **HTTP 429**. The alias uses the base OpenAI model settings. The command
+prints **PASS** for the expected **HTTP 429**. The log abbreviates the prompt
+without changing the request. The alias uses the base OpenAI model settings. The command
 fails if the gateway accepts the request or returns a different status.

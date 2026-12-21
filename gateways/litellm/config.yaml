@@ -47,6 +47,12 @@ model_list:
       model: os.environ/OPENAI_MODEL
       api_key: os.environ/OPENAI_API_KEY
       itpm: 100
+  - model_name: local-failover
+    litellm_params:
+      model: openai/local-unavailable
+      api_base: http://127.0.0.1:9/v1
+      api_key: demo-unused
+      timeout: 2
   # Intentionally unreachable deployment, for a repeatable failover demonstration.
   - model_name: failover
     litellm_params:
@@ -61,6 +67,7 @@ router_settings:
   optional_pre_call_checks: [enforce_model_rate_limits]
   fallbacks:
     - failover: [openai]
+    - local-failover: [${LOCAL_FALLBACK_ALIAS}]
 
 general_settings:
   master_key: demo-local

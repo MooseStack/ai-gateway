@@ -56,6 +56,10 @@ filter_chains:
             upstream: google
             target_model: "${PRAXIS_GEMINI_MODEL}"
             paths: [/v1/chat/completions, /v1/messages]
+          - model: local-failover
+            upstream: local-failover
+            target_model: "${LOCAL_CHAT_2_MODEL_ID}"
+            paths: [/v1/chat/completions]
           - model: failover
             upstream: openai-failover
             target_model: "${PRAXIS_OPENAI_MODEL}"
@@ -118,6 +122,16 @@ filter_chains:
             endpoints: ["gateway-model-chat-1:8080"]
           - name: chat_2
             endpoints: ["gateway-model-chat-2:8080"]
+          - name: local-failover
+            endpoints:
+              - address: "gateway-model-chat-2:9"
+              - address: "gateway-model-chat-2:8080"
+            load_balancer_strategy: round_robin
+            connection_timeout_ms: 1000
+            retry_policy:
+              max_retries: 1
+              allow_non_idempotent: true
+              retriable_conditions: [connect_failure]
           # GENERATED_CLUSTERS
           - name: openai
             endpoints: ["api.openai.com:443"]

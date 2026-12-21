@@ -18,6 +18,12 @@ def response(text, tokens=10):
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_unreported_usage_is_not_counted_as_savings(self):
+        for usage in (None, {}, {"prompt_tokens": -1}, {"prompt_tokens": 0}):
+            with self.subTest(usage=usage), self.assertRaisesRegex(ValueError, "input token counts"):
+                benchmark.input_reduction([{"variant": "original", "usage": {"prompt_tokens": 10}},
+                                           {"variant": "compact", "usage": usage}])
+
     def test_openai_and_anthropic_response_text(self):
         self.assertEqual(gateway.answer(response("hello")[1]), "hello")
         self.assertEqual(gateway.answer({"content": [{"type": "text", "text": "hello"}]}), "hello")
