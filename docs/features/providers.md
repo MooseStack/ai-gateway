@@ -10,13 +10,23 @@ Use one OpenAI-style client with different providers.
 
 ```bash
 for gateway in litellm praxis bifrost; do
-  python3 -m demo providers --gateway "$gateway" --models qwen3-0.6b qwen3.5-2b
+  GATEWAY_KEY=sk-bf-shared-gateways-key123 python3 -m demo providers --gateway "$gateway" --models qwen3.5-2b
 done
 ```
 
-Each gateway heading groups two requests. Compare the outgoing `model` fields
-and the answers. This tests routing to two local servers, not cloud credentials
-or automatic key rotation. Only the second server reports reliable token counts.
+The `providers` command shows the **full gateway authentication header** between
+the POST URL and the JSON body. Use a demo key and redact the header before
+sharing terminal output. Provider credentials are not shown.
+
+```text
+OpenAI Chat Completions request: POST http://127.0.0.1:4000/v1/chat/completions
+Authorization: Bearer sk-bf-shared-gateways-key123
+```
+
+Praxis shows HTTP Basic credentials (Base64 of `demo:<gateway key>`).
+Bifrost shows `x-bf-vk`. Neither local model requires a provider key.
+Replace the inline `GATEWAY_KEY` with `invalid-key` to see HTTP 401.
+Each gateway stops at the first failed request.
 
 ## Optional cloud providers
 

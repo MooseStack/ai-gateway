@@ -51,8 +51,8 @@ Local models need no **provider key**. All three gateways still require the **ga
 | `--model openai` | `OPENAI_API_KEY` | Live answers and prompt benchmarks |
 | `providers --models …` | None for local models; selected keys for cloud | Compare configured providers or deployments |
 
-Each gateway has a separate heading. Request logs include prompts but omit
-authentication headers. Long content is abbreviated only in the display.
+Each gateway has a separate heading. Only `providers` shows the full gateway
+authentication header in the request preview. Long content is abbreviated only in the display.
 The logs show client requests, not the gateway’s internal network traffic.
 
 The default `python3 -m demo` compares local chat across all gateways.

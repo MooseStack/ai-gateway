@@ -33,8 +33,12 @@ URLS = {"litellm": "http://127.0.0.1:4000", "praxis": "http://127.0.0.1:" + os.g
         "bifrost": "http://127.0.0.1:8081"}
 
 
+def gateway_key():
+    return os.getenv("GATEWAY_KEY", LOCAL_SETTINGS["GATEWAY_KEY"])
+
+
 def auth_headers(base):
-    key = os.getenv("GATEWAY_KEY", LOCAL_SETTINGS["GATEWAY_KEY"])
+    key = gateway_key()
     if base == URLS["praxis"]:
         token = base64.b64encode(f"demo:{key}".encode()).decode()
         return {"Authorization": "Basic " + token}
@@ -66,7 +70,7 @@ def request(base, path, payload, timeout=90):
         return error.code, body, dict(error.headers), time.perf_counter() - started
 
 
-def complete(base, model, messages, max_tokens=256, protocol="openai"):
+def complete(base, model, messages, max_tokens=256, protocol="openai", *, show_auth=False):
     """Apply gateway routing to both user requests and benchmark judge calls."""
     path = "/v1/messages" if protocol == "anthropic" else "/v1/chat/completions"
     payload = {"model": model, "max_tokens": max_tokens,
@@ -82,6 +86,9 @@ def complete(base, model, messages, max_tokens=256, protocol="openai"):
             payload["fallbacks"] = [bifrost_model(target)]
     label = "Anthropic Messages" if protocol == "anthropic" else "OpenAI Chat Completions"
     print(f"{label} request: POST {base}{path}")
+    if show_auth:
+        for header, value in auth_headers(base).items():
+            print(f"{header}: {value}")
     # Keep repeated benchmark and limit prompts readable without changing the request.
     preview = []
     for message in messages:
@@ -93,8 +100,8 @@ def complete(base, model, messages, max_tokens=256, protocol="openai"):
     return request(base, path, payload)
 
 
-def chat(base, model, prompt, max_tokens=256, protocol="openai"):
-    return complete(base, model, [{"role": "user", "content": prompt}], max_tokens, protocol)
+def chat(base, model, prompt, max_tokens=256, protocol="openai", *, show_auth=False):
+    return complete(base, model, [{"role": "user", "content": prompt}], max_tokens, protocol, show_auth=show_auth)
 
 
 def answer(body):

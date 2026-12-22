@@ -27,6 +27,21 @@ class ComparisonTests(unittest.TestCase):
                 for header, value in headers.items():
                     self.assertEqual(req.get_header(header.capitalize()), value)
 
+    @patch.dict(os.environ, GATEWAY_KEY="sk-bf-client", OPENAI_API_KEY="provider-secret")
+    def test_providers_show_full_gateway_header_only_in_request(self):
+        body = {"choices": [{"message": {"content": "ok"}}]}
+        for name, base in cli.URLS.items():
+            args = argparse.Namespace(gateway=name, models=["openai"], prompt="hello")
+            with patch("demo.gateway.request", return_value=(200, body, {}, 0.1)), \
+                    contextlib.redirect_stdout(io.StringIO()) as output:
+                commands.run_providers(args)
+            preview, response = output.getvalue().split("HTTP 200")
+            for header, value in gateway.auth_headers(base).items():
+                self.assertIn(f"{header}: {value}\n{{", preview)
+                self.assertNotIn(value, response)
+            self.assertNotIn("Gateway key sent", response)
+            self.assertNotIn("provider-secret", output.getvalue())
+
     def test_local_failover_shows_each_gateway_and_routed_payload(self):
         body = {"choices": [{"message": {"content": "ok"}}]}
         for gateway in cli.URLS:

@@ -54,7 +54,7 @@ def run_providers(args):
                          "Use --models openai google; native Anthropic routing is not configured.")
     for model in args.models:
         print(f"\nOpenAI client → {model} backend")
-        result = chat(URLS[args.gateway], model, args.prompt)
+        result = chat(URLS[args.gateway], model, args.prompt, show_auth=True)
         show(result)
         require_success(result)
 
