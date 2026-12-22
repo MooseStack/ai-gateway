@@ -20,6 +20,9 @@ run_step() {
 
 printf 'Starting gateway demo\n\n'
 run_step 'Generating configuration' python3 -m demo.config
+# Use the same fallback as the client for older .env files. Pass by name, not argv.
+GATEWAY_KEY=$(python3 -c 'from demo.gateway import LOCAL_SETTINGS; print(LOCAL_SETTINGS["GATEWAY_KEY"])')
+export GATEWAY_KEY
 for gateway in "${gateways[@]}"; do
   if [[ "$gateway" == praxis ]]; then run_step 'Validating Praxis' validate_praxis; fi
 done

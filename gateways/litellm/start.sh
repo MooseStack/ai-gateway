@@ -35,7 +35,7 @@ start_litellm_db() {
 
 start_litellm() {
   start_litellm_db
-  start_container gateway-litellm -p 127.0.0.1:4000:4000 --env-file .env \
+  start_container gateway-litellm -p 127.0.0.1:4000:4000 --env-file .env -e GATEWAY_KEY \
     -e UI_USERNAME=demo -e UI_PASSWORD=demo \
     -e DATABASE_URL=postgresql://demo:demo@gateway-litellm-db:5432/litellm \
     -v "$PWD/.generated/litellm.yaml:/app/config.yaml:ro,Z" \

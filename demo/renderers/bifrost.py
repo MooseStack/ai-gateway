@@ -28,4 +28,9 @@ def render(root, values):
             entry["custom_provider_config"]["request_path_overrides"] = {
                 "chat_completion": "/chat/completions"}
         config["providers"][alias] = entry
+    # Bifrost denies providers and keys not explicitly granted to a virtual key.
+    config["governance"]["virtual_keys"][0]["provider_configs"] = [
+        {"provider": name, "allowed_models": ["*"], "key_ids": ["*"]}
+        for name in config["providers"]
+    ]
     return json.dumps(config, indent=2) + "\n"

@@ -16,7 +16,7 @@ selects the backend. No Anthropic key is needed.
 
 The Python client selects the endpoint.
 
-## Compare without keys
+## Compare without provider keys
 
 Use the local Qwen model. If Praxis was started before the local Messages
 route was added, reload it with `bash podman-down.sh praxis` followed by

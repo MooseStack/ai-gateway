@@ -17,9 +17,100 @@
   },
   "client": {
     "enable_logging": true,
-    "enforce_auth_on_inference": false
+    "enforce_auth_on_inference": true
   },
   "governance": {
+    "virtual_keys": [
+      {
+        "id": "demo-inference",
+        "name": "demo-inference",
+        "value": "env.GATEWAY_KEY",
+        "is_active": true,
+        "provider_configs": [
+          {
+            "provider": "embedding",
+            "allowed_models": [
+              "*"
+            ],
+            "key_ids": [
+              "*"
+            ]
+          },
+          {
+            "provider": "chat_1",
+            "allowed_models": [
+              "*"
+            ],
+            "key_ids": [
+              "*"
+            ]
+          },
+          {
+            "provider": "chat_2",
+            "allowed_models": [
+              "*"
+            ],
+            "key_ids": [
+              "*"
+            ]
+          },
+          {
+            "provider": "asr",
+            "allowed_models": [
+              "*"
+            ],
+            "key_ids": [
+              "*"
+            ]
+          },
+          {
+            "provider": "limited",
+            "allowed_models": [
+              "*"
+            ],
+            "key_ids": [
+              "*"
+            ]
+          },
+          {
+            "provider": "unavailable",
+            "allowed_models": [
+              "*"
+            ],
+            "key_ids": [
+              "*"
+            ]
+          },
+          {
+            "provider": "openai",
+            "allowed_models": [
+              "*"
+            ],
+            "key_ids": [
+              "*"
+            ]
+          },
+          {
+            "provider": "anthropic",
+            "allowed_models": [
+              "*"
+            ],
+            "key_ids": [
+              "*"
+            ]
+          },
+          {
+            "provider": "google",
+            "allowed_models": [
+              "*"
+            ],
+            "key_ids": [
+              "*"
+            ]
+          }
+        ]
+      }
+    ],
     "rate_limits": [
       {
         "id": "limited-tpm",

@@ -6,7 +6,7 @@ title: Provider routing
 
 Use one OpenAI-style client with different providers.
 
-## Compare local deployments without keys
+## Compare local deployments without provider keys
 
 ```bash
 for gateway in litellm praxis bifrost; do

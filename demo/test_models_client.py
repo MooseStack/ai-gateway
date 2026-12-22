@@ -1,7 +1,6 @@
 """Smoke-test chat, embeddings, and transcription through native gateway APIs."""
 import argparse
 import json
-import os
 import re
 import uuid
 from textwrap import indent
@@ -9,7 +8,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from .gateway import LOCAL_CHAT, LOCAL_SETTINGS, URLS, bifrost_model
+from .gateway import LOCAL_CHAT, LOCAL_SETTINGS, URLS, auth_headers, bifrost_model
 from .settings import LOCAL_PROVIDERS
 
 GATEWAY_NAMES = {"litellm": "LiteLLM", "praxis": "Praxis AI", "bifrost": "Bifrost"}
@@ -38,7 +37,7 @@ def native_request(gateway, alias, audio):
         content_type = "application/json"
     return Request(f"{base}/v1/{PATHS[alias]}", data=data, headers={
         "Content-Type": content_type,
-        "Authorization": "Bearer " + os.getenv("GATEWAY_KEY", "demo-local"),
+        **auth_headers(base),
     })
 
 
@@ -47,6 +46,9 @@ def check(req, alias):
         with urlopen(req, timeout=190) as response:
             body = json.load(response)
     except HTTPError as error:
+        if error.code == 401:
+            error.close()
+            raise ValueError("HTTP 401: check GATEWAY_KEY") from error
         raise ValueError(f"HTTP {error.code}: {error.read().decode()}") from error
     if alias == "embedding":
         vector = body["data"][0]["embedding"]

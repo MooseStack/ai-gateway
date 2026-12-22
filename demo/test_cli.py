@@ -1,5 +1,7 @@
 """Keep comparison results separate and fail before calls for configuration gaps."""
 import argparse
+import base64
+import os
 import contextlib
 import io
 import json
@@ -7,10 +9,24 @@ import unittest
 from unittest.mock import patch
 from urllib.error import URLError
 
-from demo import cli, commands
+from demo import cli, commands, gateway, test_models_client
 
 
 class ComparisonTests(unittest.TestCase):
+    @patch.dict(os.environ, GATEWAY_KEY="sk-bf-client", OPENAI_API_KEY="provider-secret")
+    def test_native_auth_for_chat_and_multipart(self):
+        basic = base64.b64encode(b"demo:sk-bf-client").decode()
+        for name, headers in {
+            "litellm": {"Authorization": "Bearer sk-bf-client"},
+            "praxis": {"Authorization": "Basic " + basic},
+            "bifrost": {"x-bf-vk": "sk-bf-client"},
+        }.items():
+            with self.subTest(name=name):
+                self.assertEqual(gateway.auth_headers(cli.URLS[name]), headers)
+                req = test_models_client.native_request(name, "asr", b"sample")
+                for header, value in headers.items():
+                    self.assertEqual(req.get_header(header.capitalize()), value)
+
     def test_local_failover_shows_each_gateway_and_routed_payload(self):
         body = {"choices": [{"message": {"content": "ok"}}]}
         for gateway in cli.URLS:

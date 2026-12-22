@@ -15,7 +15,7 @@ Output includes the answer, latency, model ID, and token usage.
 
 The Python client supplies Bifrost's provider prefix.
 
-## Compare without keys
+## Compare without provider keys
 
 Use the local `qwen3.5-2b` model to see prompt, completion, and total token
 counts under each gateway's heading:
@@ -42,7 +42,7 @@ those counts for LiteLLM and Bifrost. Zeros from LiteLLM and `null` from
 Bifrost mean usage is unavailable, not that the request used no tokens.
 
 For Anthropic Messages instead of Chat Completions, see
-[request translation without keys](translation.md#compare-without-keys).
+[request translation without provider keys](translation.md#compare-without-provider-keys).
 
 ## Use OpenAI (optional)
 

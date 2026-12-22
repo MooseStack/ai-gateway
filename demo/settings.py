@@ -58,7 +58,7 @@ def numbered_models(values):
 def local_settings(root, values):
     """Existing .env files inherit the shipped local deployment defaults."""
     defaults = read_env(root / ".env.example")
-    settings = {}
+    settings = {"GATEWAY_KEY": values.get("GATEWAY_KEY", defaults["GATEWAY_KEY"])}
     for role, prefix in LOCAL_PREFIXES.items():
         for suffix, old_suffix in (("IMAGE", "IMAGE"), ("MODEL_ID", "MODEL")):
             key = f"{prefix}_{suffix}"

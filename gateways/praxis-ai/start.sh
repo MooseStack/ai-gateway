@@ -19,7 +19,7 @@ show_praxis_access() {
 
 validate_praxis() {
   if ! podman image exists "$praxis_image"; then build_praxis; fi
-  podman run --rm --env-file .env \
+  podman run --rm --env-file .env -e GATEWAY_KEY \
     -v "$PWD/.generated/praxis.yaml:/etc/praxis/demo.yaml:ro,Z" \
     "$praxis_image" --validate -c /etc/praxis/demo.yaml
 }
@@ -27,7 +27,7 @@ validate_praxis() {
 start_praxis() {
   local port=${PRAXIS_PORT:-8080} name=gateway-praxis
   if [[ "$port" != 8080 ]]; then name=gateway-praxis-alt; fi
-  start_container "$name" -p "127.0.0.1:$port:8080" --env-file .env \
+  start_container "$name" -p "127.0.0.1:$port:8080" --env-file .env -e GATEWAY_KEY \
     -v "$PWD/.generated/praxis.yaml:/etc/praxis/demo.yaml:ro,Z" \
     "$praxis_image" -c /etc/praxis/demo.yaml
 }

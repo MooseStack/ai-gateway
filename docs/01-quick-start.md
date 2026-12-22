@@ -23,6 +23,10 @@ transcription on each gateway. To use your own recording, add `--wav speech.wav`
 
 ### Local inference endpoints
 
+The demo client authenticates to each gateway with `GATEWAY_KEY` from `.env`
+(default: `sk-bf-shared-gateways-key123`). No cloud credentials are needed for local models.
+See [which key goes where](02-feature-comparison.md#which-api-key-goes-where).
+
 Configure the four local images and their native model IDs in [.env.example](https://github.com/MooseStack/ai-gateway/blob/main/.env.example)
 by copying the settings into your `.env`. Existing setups use the example defaults
 for missing settings. After changing a deployment, run `bash podman-down.sh`

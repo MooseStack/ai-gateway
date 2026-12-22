@@ -7,6 +7,11 @@ listeners:
 filter_chains:
   - name: gateway
     filters:
+      - filter: basic_auth
+        strip_authorization: true
+        credentials:
+          - username: demo
+            env_var: GATEWAY_KEY
       - filter: anthropic_messages_request
         on_invalid: continue
         conditions:

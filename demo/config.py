@@ -12,6 +12,9 @@ RENDERERS = {"bifrost.json": bifrost.render, "litellm.yaml": litellm.render,
 
 def render_configs(root, values):
     values = {**values, **local_settings(root, values)}
+    key = values["GATEWAY_KEY"]
+    if not key.startswith("sk-bf-") or len(key) == 6 or not key.isascii() or not key.isprintable() or " " in key:
+        raise ValueError("GATEWAY_KEY must start with sk-bf- and have a nonempty printable ASCII suffix without spaces")
     return {name: render(root, values) for name, render in RENDERERS.items()}
 
 

@@ -15,7 +15,7 @@ after generation and rejects the next request.
 | First request with a fresh budget | HTTP 429 | HTTP 429 | HTTP 200 |
 | Follow-up | Not needed | Not needed | HTTP 429 |
 
-## Compare without keys
+## Compare without provider keys
 
 The demo sends “hello” 300 times in one prompt and caps output at 16 tokens.
 For Bifrost, the client sends a short follow-up if the first request succeeds.

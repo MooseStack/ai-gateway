@@ -133,3 +133,25 @@ class ConfigTests(unittest.TestCase):
             values = read_env(path)
         self.assertEqual(values["OPENAI_API_KEY_2"], "$(do-not-run)=suffix")
         self.assertEqual(list(numbered_models(values))[0][0], "openai_2")
+
+    def test_gateway_auth_is_separate_from_provider_credentials(self):
+        values = {"GATEWAY_KEY": "sk-bf-test-client", "OPENAI_API_KEY_2": "test-provider-secret", "OPENAI_MODEL": "openai/test"}
+        configs = render_configs(ROOT, values)
+        for secret in (values["GATEWAY_KEY"], values["OPENAI_API_KEY_2"]):
+            self.assertNotIn(secret, "".join(configs.values()))
+        self.assertIn("master_key: os.environ/GATEWAY_KEY", configs["litellm.yaml"])
+        praxis = configs["praxis.yaml"]
+        self.assertLess(praxis.index("filter: basic_auth"), praxis.index("filter: model_to_provider"))
+        self.assertIn("env_var: GATEWAY_KEY", praxis)
+        self.assertIn("strip_authorization: true", praxis)
+        bifrost = json.loads(configs["bifrost.json"])
+        self.assertTrue(bifrost["client"]["enforce_auth_on_inference"])
+        key, = bifrost["governance"]["virtual_keys"]
+        self.assertEqual(key["value"], "env.GATEWAY_KEY")
+        self.assertEqual({entry["provider"] for entry in key["provider_configs"]},
+                         set(bifrost["providers"]))
+
+    def test_invalid_gateway_keys_fail_before_startup(self):
+        for value in ("", "wrong-prefix", "sk-bf-", "sk-bf-two words", "sk-bf-tab\there", "sk-bf-café"):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "GATEWAY_KEY"):
+                render_configs(ROOT, {"GATEWAY_KEY": value})

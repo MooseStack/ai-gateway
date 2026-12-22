@@ -16,7 +16,7 @@ PY
 }
 
 start_bifrost() {
-  start_container gateway-bifrost -p 127.0.0.1:8081:8080 --env-file .env \
+  start_container gateway-bifrost -p 127.0.0.1:8081:8080 --env-file .env -e GATEWAY_KEY \
     -v gateway-bifrost-data:/app/data \
     -v "$PWD/.generated/bifrost.json:/app/data/config.json:ro,Z" \
     "$bifrost_image"

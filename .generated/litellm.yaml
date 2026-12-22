@@ -70,4 +70,4 @@ router_settings:
     - local-failover: ["qwen3.5-2b"]
 
 general_settings:
-  master_key: demo-local
+  master_key: os.environ/GATEWAY_KEY

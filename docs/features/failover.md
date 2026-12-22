@@ -20,7 +20,7 @@ both endpoints and may select the working one first. Inspect
 `podman logs gateway-praxis` for a connection failure and retry; success alone
 does not prove a retry.
 
-## Compare without keys
+## Compare without provider keys
 
 [Reload](../03-operations.md#reload-configuration) LiteLLM and Praxis if they
 were started before the local failover routes were added.

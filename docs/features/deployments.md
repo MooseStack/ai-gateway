@@ -14,7 +14,7 @@ Select aliases explicitly; these examples do not exercise automatic key rotation
 or load balancing. See [provider routing](providers.md) for supported providers.
 The client adds Bifrost's provider prefix.
 
-## Compare local deployments without keys
+## Compare local deployments without provider keys
 
 ```bash
 for gateway in litellm praxis bifrost; do

@@ -11,8 +11,17 @@
     "type": "sqlite",
     "config": {"path": "/app/data/logs.db"}
   },
-  "client": {"enable_logging": true, "enforce_auth_on_inference": false},
+  "client": {"enable_logging": true, "enforce_auth_on_inference": true},
   "governance": {
+    "virtual_keys": [
+      {
+        "id": "demo-inference",
+        "name": "demo-inference",
+        "value": "env.GATEWAY_KEY",
+        "is_active": true,
+        "provider_configs": []
+      }
+    ],
     "rate_limits": [
       {"id": "limited-tpm", "token_max_limit": 100, "token_reset_duration": "1m"}
     ],

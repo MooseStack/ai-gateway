@@ -27,8 +27,19 @@ the file is read as data, never executed.
 | [gateways/praxis-ai/config.yaml](https://github.com/MooseStack/ai-gateway/blob/main/gateways/praxis-ai/config.yaml) | Translation filters, routes, credentials, retries |
 | [gateways/bifrost/config.json](https://github.com/MooseStack/ai-gateway/blob/main/gateways/bifrost/config.json) | Local models and unavailable provider; live aliases are generated |
 
-Ports bind to localhost. LiteLLM uses `demo-local`; Praxis and Bifrost inference
-requests need no authentication in this local demo.
+### Gateway authentication
+
+All three gateways require `GATEWAY_KEY` for inference, including local models.
+Set it in `.env` and recreate the containers as above. Older files without this
+setting use `sk-bf-shared-gateways-key123`.
+Use the same key for all three gateways. Bifrost requires the `sk-bf-` prefix
+and accepts the key directly in `x-bf-vk`.
+The CLI reads the same file; a shell override changes only the client credential.
+
+Ports bind to localhost. The shared default is public and doubles as LiteLLM’s
+master key. Use it only for this local demo, not as a production client key.
+Cloud credentials such as `OPENAI_API_KEY` belong on the gateway, not in client
+request headers.
 
 ### LiteLLM Admin UI
 
@@ -93,7 +104,7 @@ These shared credentials are for local use only.
 | Symptom | Check |
 | --- | --- |
 | Connection refused | Run `bash podman-up.sh`; wait for readiness |
-| HTTP 401/403 | Provider key and model access in `.env`; reload containers |
+| HTTP 401/403 | Check `GATEWAY_KEY` and any shell override first, then the provider key and model access; recreate containers after edits |
 | Startup timeout | `podman logs gateway-bifrost` (or `gateway-litellm`, `gateway-praxis`) |
 | First start is slow | Images download; Bifrost may refresh its model catalog |
 | No visible Praxis retry | The working endpoint may be selected first; inspect logs |

@@ -1,4 +1,5 @@
 """Send gateway requests and display responses."""
+import base64
 import json
 import os
 import time
@@ -32,11 +33,20 @@ URLS = {"litellm": "http://127.0.0.1:4000", "praxis": "http://127.0.0.1:" + os.g
         "bifrost": "http://127.0.0.1:8081"}
 
 
+def auth_headers(base):
+    key = os.getenv("GATEWAY_KEY", LOCAL_SETTINGS["GATEWAY_KEY"])
+    if base == URLS["praxis"]:
+        token = base64.b64encode(f"demo:{key}".encode()).decode()
+        return {"Authorization": "Basic " + token}
+    if base == URLS["bifrost"]:
+        return {"x-bf-vk": key}
+    return {"Authorization": "Bearer " + key}
+
+
 def request(base, path, payload, timeout=90):
     data = json.dumps(payload).encode()
     req = Request(base.rstrip("/") + path, data=data, headers={
-        "Authorization": "Bearer " + os.getenv("GATEWAY_KEY", "demo-local"),
-        "x-api-key": os.getenv("GATEWAY_KEY", "demo-local"),
+        **auth_headers(base),
         "anthropic-version": "2023-06-01", "Content-Type": "application/json",
     })
     started = time.perf_counter()
@@ -44,6 +54,10 @@ def request(base, path, payload, timeout=90):
         with urlopen(req, timeout=timeout) as response:
             return response.status, json.load(response), dict(response.headers), time.perf_counter() - started
     except HTTPError as error:
+        if error.code == 401:
+            # Praxis returns an empty body; other gateways may echo credentials.
+            error.close()
+            return 401, {"error": "Check GATEWAY_KEY and the selected provider credential"}, error.headers, time.perf_counter() - started
         body = error.read().decode()
         try:
             body = json.loads(body)
